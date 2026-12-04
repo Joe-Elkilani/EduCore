@@ -1,46 +1,261 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
 
-    <meta
-      name="description"
-      content="EduCore - Education Center Management Platform"
-    />
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="logo">
+            <span>🎓</span> EduCore
+        </div>
 
-    <!-- Bootstrap -->
-    <link
-      rel="stylesheet"
-      href="./node_modules/bootstrap/dist/css/bootstrap.min.css"
-    />
+        <nav>
+            <a href="#"><span>⌂</span> Dashboard</a>
+            <a href="#"><span>▣</span> Home</a>
+            <a href="#"><span>♙</span> Teachers</a>
+            <a href="#" class="active"><span>♧</span> Students</a>
+            <a href="#"><span>▤</span> Subjects</a>
+            <a href="#"><span>♧</span> Groups</a>
+            <a href="#"><span>▦</span> Schedule</a>
+            <a href="#"><span>◷</span> Attendance</a>
+            <a href="#"><span>▥</span> Reports</a>
+            <a href="#"><span>⚙</span> Logo Settings</a>
+        </nav>
 
-    <!-- Font Awesome -->
-    <link
-      rel="stylesheet"
-      href="./node_modules/@fortawesome/fontawesome-free/css/all.min.css"
-    />
+        <div class="sidebar-bottom">
+            <a href="#"><span>⚙</span> Settings</a>
+        </div>
+    </aside>
 
-    <!-- Application CSS -->
-    <link
-      rel="stylesheet"
-      href="assets/js/components/Dashboard/dashboard.css"
-    />
-    <link rel="stylesheet" href="assets/js/components/Sidebar/sidebar.css" />
+    <!-- Main -->
+    <main class="main">
 
-    <!-- Project Styles -->
-    <link rel="stylesheet" href="./assets/css/components.css" />
-    <link rel="stylesheet" href="./assets/css/layout.css" />
-    <link rel="stylesheet" href="./assets/css/style.css" />
+        <!-- Top Header -->
+        <header class="topbar">
+            <button class="menu-btn">☰</button>
 
-    <title>EduCore | Education Center Management</title>
-  </head>
-  <body>
-    <div class="page" id="app"></div>
-    <!-- Bootstrap JavaScript -->
-    <script src="./node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+            <input type="search" placeholder="⌕  Search">
 
-    <!-- Application JavaScript -->
-    <script type="module" src="./assets/js/app.js"></script>
-  </body>
+            <div class="top-icons">
+                <span>⚙</span>
+                <span>♧<sup>1</sup></span>
+                <span>ⓘ</span>
+                <span class="profile">👨🏻</span>
+                <span>⌄</span>
+            </div>
+        </header>
+
+        <!-- Page Heading -->
+        <section class="heading">
+            <div>
+                <p class="breadcrumb">Overview / Students</p>
+                <h1>Students</h1>
+                <p class="subtitle">
+                    Manage student records and enrollment information.
+                </p>
+            </div>
+
+            <button class="add-btn">＋ Add Student</button>
+        </section>
+
+        <!-- Statistics -->
+        <section class="stats">
+
+            <div class="stat-card">
+                <p>Total Students</p>
+                <h2>185</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Active Students</p>
+                <h2>168</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Inactive Students</p>
+                <h2>17</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>New Students This Month</p>
+                <h2>22</h2>
+            </div>
+
+        </section>
+
+        <!-- Students Table -->
+        <section class="students-box">
+
+            <!-- Filters -->
+            <div class="filters">
+
+                <input
+                    type="search"
+                    class="student-search"
+                    placeholder="⌕  Search students by name, email, or phone."
+                >
+
+                <select>
+                    <option>Status</option>
+                    <option>All</option>
+                    <option>Active</option>
+                    <option>Inactive</option>
+                </select>
+
+                <select>
+                    <option>Group filter</option>
+                    <option>Groups A1</option>
+                    <option>Groups A2</option>
+                </select>
+
+                <select>
+                    <option>Subject filter</option>
+                    <option>English</option>
+                    <option>Math</option>
+                </select>
+
+                <select class="sort">
+                    <option>Sort</option>
+                    <option>Name</option>
+                    <option>Date</option>
+                </select>
+
+            </div>
+
+            <!-- Table -->
+            <div class="table-scroll">
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Email Address</th>
+                            <th>Phone Number</th>
+                            <th>Enrolled Groups</th>
+                            <th>Enrolled Subjects</th>
+                            <th>Enrollment Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+                            <td><span class="avatar">AK</span>Aaliyah Khan</td>
+                            <td>aaliyahkhan@gmail.com</td>
+                            <td>(23) 385-3200</td>
+                            <td><span class="tag">Groups A1</span></td>
+                            <td><span class="tag">Subject Run</span></td>
+                            <td>Jun 17, 2023</td>
+                            <td><span class="status active">Active</span></td>
+                            <td class="action">•••</td>
+                        </tr>
+
+                        <tr>
+                            <td><span class="avatar">BC</span>Ben Carter</td>
+                            <td>bencarter@gmail.com</td>
+                            <td>(22) 323-5586</td>
+                            <td><span class="tag">Groups A2</span></td>
+                            <td><span class="tag">Subject Run</span></td>
+                            <td>Jun 17, 2023</td>
+                            <td><span class="status active">Active</span></td>
+                            <td class="action">•••</td>
+                        </tr>
+
+                        <tr>
+                            <td><span class="avatar">CC</span>Chloe Chen</td>
+                            <td>chloechen@gmail.com</td>
+                            <td>(72) 575-8630</td>
+                            <td><span class="tag">Groups A4</span></td>
+                            <td><span class="tag">Subject Eun</span></td>
+                            <td>Jun 17, 2023</td>
+                            <td><span class="status inactive">Inactive</span></td>
+                            <td class="action">•••</td>
+                        </tr>
+
+                        <tr>
+                            <td><span class="avatar">AL</span>Aaliyah Linning</td>
+                            <td>chloelinning@gmail.com</td>
+                            <td>(72) 323-7530</td>
+                            <td><span class="tag">Groups A5</span></td>
+                            <td><span class="tag">Subject Run</span></td>
+                            <td>Jan 17, 2023</td>
+                            <td><span class="status active">Active</span></td>
+                            <td class="action">•••</td>
+                        </tr>
+
+                        <tr>
+                            <td><span class="avatar">AK</span>Aatiyah Khan</td>
+                            <td>aniiyah@gmail.com</td>
+                            <td>(72) 535-3803</td>
+                            <td><span class="tag">Groups A6</span></td>
+                            <td><span class="tag">Subject Rivn</span></td>
+                            <td>Jan 17, 2023</td>
+                            <td><span class="status active">Active</span></td>
+                            <td class="action">•••</td>
+                        </tr>
+
+                        <tr>
+                            <td><span class="avatar">DK</span>Dantise Khan</td>
+                            <td>bantioich@gmail.com</td>
+                            <td>(72) 526-9638</td>
+                            <td><span class="tag">Groups A6</span></td>
+                            <td><span class="tag">Subject Rivn</span></td>
+                            <td>Jan 17, 2023</td>
+                            <td><span class="status inactive">Inactive</span></td>
+                            <td class="action">•••</td>
+                        </tr>
+
+                        <tr>
+                            <td><span class="avatar">EK</span>Ehale Kaylor</td>
+                            <td>chalevayler@gmail.com</td>
+                            <td>(27) 885-8638</td>
+                            <td><span class="tag">Groups A2</span></td>
+                            <td><span class="tag">Ewevish</span></td>
+                            <td>Jan 17, 2023</td>
+                            <td><span class="status active">Active</span></td>
+                            <td class="action">•••</td>
+                        </tr>
+
+                        <tr>
+                            <td><span class="avatar">BK</span>Barym Khonhan</td>
+                            <td>baryohnson@gmail.com</td>
+                            <td>(23) 564-6720</td>
+                            <td><span class="tag">Groups A7</span></td>
+                            <td><span class="tag">English</span></td>
+                            <td>Jan 17, 2023</td>
+                            <td><span class="status active">Active</span></td>
+                            <td class="action">•••</td>
+                        </tr>
+
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <footer>
+                <p>Showing 1 to 10 of 185 students</p>
+
+                <div class="pagination">
+                    <button>‹</button>
+                    <button class="current">1</button>
+                    <button>2</button>
+                    <button>3</button>
+                    <button>...</button>
+                    <button>›</button>
+                </div>
+            </footer>
+
+        </section>
+
+    </main>
+
+</body>
 </html>
+
