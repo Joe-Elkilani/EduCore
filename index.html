@@ -1,46 +1,162 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>edu-core</title>
+     <link rel="stylesheet" href="css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="bootstrap-5.3.3-dist/css/bootstrap.css">
+</head>
+<body>
+     <div class="teacher">
+      <div class="container-fluid p-4">
+         <div class="header d-flex justify-content-start align-items-start mb-2 flex-column p-3">
+                  
+                   
+                   
+             <p class="main-text">
+                        Overview / <span>Teachers</span>
+                    </p>
+                    <h2>Teacher</h2>
+                  <div class="botton ">
+                    <p class="description ">Manage your center's teaching staff.</p>
+                <button class="btn btn-primary addteacher  " id="addteacher" onclick="addteacher()">
+                    <i class="fa-solid fa-plus me-2"></i>
+                    Add Teacher
+                </button>
+                  </div>
+         </div>
+        
+        <div class="row g-5 mb-4">
+            <div class="  col-12 col-sm-6 col-xl-3">
+                <div class="stat-card">
+                        <p>Total Teachers</p>
+                        <h2 id="totalTeachers">0</h2>
+                    </div>
+            </div>
+              
 
-    <meta
-      name="description"
-      content="EduCore - Education Center Management Platform"
-    />
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="stat-card">
+                        <p>Active Teachers</p>
+                        <h2 id="activeTeachers">0</h2>
+                    </div>
+                </div>
 
-    <!-- Bootstrap -->
-    <link
-      rel="stylesheet"
-      href="./node_modules/bootstrap/dist/css/bootstrap.min.css"
-    />
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="stat-card">
+                        <p>Inactive Teachers</p>
+                        <h2 id="inactiveTeachers">0</h2>
+                    </div>
+                </div>
 
-    <!-- Font Awesome -->
-    <link
-      rel="stylesheet"
-      href="./node_modules/@fortawesome/fontawesome-free/css/all.min.css"
-    />
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="stat-card">
+                        <p>New Teachers This Month</p>
+                        <h2 id="newTeachers">0</h2>
+                    </div>
+                </div>
+        </div>
+         <div class="teacher-card">
+          <div class="row g-5 mb-1">
+            <div class="col-12 col-lg-5">
+              <div class="sereach-box">
+                 <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="searchInput"
+                                placeholder="Search teachers by name or email...">
+                        </div>
+              </div>
+              <div class="col-6 col-lg-2">
+                        <select class="select" id="statues" >
+                            <option value="all">All Status</option>
+                            <option value="Active">Active</option>
+                            <option value="Inactive">Inactive</option>
+                        </select>
+              </div>
+                <div class="col-6 col-lg-3">
+                        <select class="select" id="subjectFilter">
+                            <option value="all">Subject filter</option>
+                            <option value="Math">Math</option>
+                            <option value="Science">Science</option>
+                            <option value="English">English</option>
+                            <option value="Arabic">Arabic</option>
+                        </select>
+                    </div>
+                        <div class="col-6 col-lg-2">
+                        <select class="form-select" id="sortFilter">
+                            <option value="default">Sort</option>
+                            <option value="az">A-Z</option>
+                            <option value="za">Z-A</option>
+                        </select>
+                    </div>
+            </div>
+            <div class="table">
+              <table class="table teacher-table">
+                <thead>
+              <tr>
+                                <th>Full name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Subjects</th>
+                                <th>Assigned groups</th>
+                                <th>Status</th>
+                                <th>Join date</th>
+                                <th>Actions</th>
+              </tr>
 
-    <!-- Application CSS -->
-    <link
-      rel="stylesheet"
-      href="assets/js/components/Dashboard/dashboard.css"
-    />
-    <link rel="stylesheet" href="assets/js/components/Sidebar/sidebar.css" />
+             </thead>
+              <tbody id="teacherTable"></tbody>
+              </table>
 
-    <!-- Project Styles -->
-    <link rel="stylesheet" href="./assets/css/components.css" />
-    <link rel="stylesheet" href="./assets/css/layout.css" />
-    <link rel="stylesheet" href="./assets/css/style.css" />
+            </div>
+          </div>
+         </div>
 
-    <title>EduCore | Education Center Management</title>
-  </head>
-  <body>
-    <div class="page" id="app"></div>
-    <!-- Bootstrap JavaScript -->
-    <script src="./node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+      </div>
+    <div id="mainform">
 
-    <!-- Application JavaScript -->
-    <script type="module" src="./assets/js/app.js"></script>
-  </body>
+    <form id="form" class="form">
+
+        <h1>Teacher Forms</h1>
+
+        <label>Full Name</label>
+        <input type="text" id="teacherName" class="form-control mb-3">
+
+        <label>Email</label>
+        <input type="email" id="teacherEmail" class="form-control mb-3">
+
+        <label>Phone</label>
+        <input type="text" id="teacherPhone" class="form-control mb-3">
+
+        <label>Subject</label>
+        <select id="teacherSubject" class="form-select mb-3">
+            <option value="all">Select Subject</option>
+            <option value="Math">Math</option>
+            <option value="Science">Science</option>
+            <option value="English">English</option>
+            <option value="Arabic">Arabic</option>
+        </select>
+
+        <label>Groups</label>
+        <input type="number" id="teacherGroups" class="form-control mb-3">
+
+        <label>Status</label>
+        <select id="teacherStatus" class="form-select mb-3">
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
+        </select>
+
+        <button type="submit" id="saveBtn">Save Teacher</button>
+
+        <button type="button" class="btn btn-light cancel-btn"
+            onclick="closeForm()">Cancel</button>
+
+    </form>
+
+</div>
+    
+    <script src="js/main.js"></script>
+    <script src="bootstrap-5.3.3-dist/js/bootstrap.js"></script>
+</body>
 </html>
