@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="MADRAK.Api/MADRAK.Api.csproj" />
+  <Project Path="MADRAK.Domain/MADRAK.Domain.csproj" />
+  <Project Path="MADRAK.Infrastructure/MADRAK.Infrastructure.csproj" />
+</Solution>
