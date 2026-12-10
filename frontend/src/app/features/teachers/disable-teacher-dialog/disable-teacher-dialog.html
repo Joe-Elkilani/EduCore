@@ -1,0 +1,123 @@
+<app-model
+  [open]="impact() !== null"
+  [title]="'teachers.disable.title' | translate: { name: impact()?.teacher?.fullName ?? '' }"
+  (closed)="closed.emit()"
+>
+  @if (impact(); as imp) {
+    <p class="mb-4 text-sm text-slate-600">
+      <i class="fa-solid fa-circle-info me-1 text-brand-600"></i
+      >{{ 'teachers.disable.scopeNote' | translate }}
+    </p>
+
+    @if (imp.groups.length === 0) {
+      <p class="rounded-lg bg-slate-50 p-4 text-sm text-slate-600">
+        {{ 'teachers.disable.noGroups' | translate }}
+      </p>
+    } @else {
+      <p class="mb-3 text-sm font-medium">
+        {{ 'teachers.disable.intro' | translate: { count: imp.groups.length } }}
+      </p>
+
+      <div class="flex flex-col gap-4">
+        @for (g of imp.groups; track g.id) {
+          <fieldset class="rounded-lg border border-slate-200 p-4">
+            <legend class="px-2 text-sm font-semibold">{{ g.name }}</legend>
+            <p class="mb-3 text-xs text-slate-500">
+              @for (s of g.slots; track $index) {
+                <bdi class="me-3 inline-block">{{ slotLabel(s) }}</bdi>
+              }
+            </p>
+
+            <div class="flex flex-col gap-2 text-sm">
+              <label class="flex items-center gap-2">
+                <input
+                  type="radio"
+                  [name]="'decision-' + g.id"
+                  [checked]="draft(g.id).action === 'assign'"
+                  (change)="setAction(g.id, 'assign')"
+                />
+                {{ 'teachers.disable.assign' | translate }}
+              </label>
+
+              @if (draft(g.id).action === 'assign') {
+                <select
+                  class="ms-6 rounded-lg border border-slate-300 bg-white px-3 py-2"
+                  [attr.aria-label]="'teachers.disable.chooseSubstitute' | translate"
+                  [value]="draft(g.id).substituteId ?? ''"
+                  (change)="setSubstitute(g.id, $any($event.target).value)"
+                >
+                  <option value="">{{ 'teachers.disable.chooseSubstitute' | translate }}</option>
+                  @for (s of g.substitutes; track s.membershipId) {
+                    <option [value]="s.membershipId" [disabled]="s.conflict !== null">
+                      {{ s.fullName }}
+                      @if (s.conflict; as c) {
+                        —
+                        {{
+                          'teachers.conflict.' + c.reason | translate: { group: c.groupName ?? '' }
+                        }}
+                      }
+                    </option>
+                  }
+                </select>
+                @if (g.substitutes.length === 0) {
+                  <p class="ms-6 text-xs text-amber-700">
+                    {{ 'teachers.disable.noSubstitutes' | translate }}
+                  </p>
+                }
+              }
+
+              <label class="flex items-center gap-2">
+                <input
+                  type="radio"
+                  [name]="'decision-' + g.id"
+                  [checked]="draft(g.id).action === 'keepWithoutTeacher'"
+                  (change)="setAction(g.id, 'keepWithoutTeacher')"
+                />
+                {{ 'teachers.disable.keepWithoutTeacher' | translate }}
+              </label>
+              @if (draft(g.id).action === 'keepWithoutTeacher') {
+                <p class="ms-6 text-xs text-amber-700">
+                  {{ 'teachers.disable.keepHint' | translate }}
+                </p>
+              }
+
+              <label class="flex items-center gap-2">
+                <input
+                  type="radio"
+                  [name]="'decision-' + g.id"
+                  [checked]="draft(g.id).action === 'pause'"
+                  (change)="setAction(g.id, 'pause')"
+                />
+                {{ 'teachers.disable.pause' | translate }}
+              </label>
+            </div>
+          </fieldset>
+        }
+      </div>
+    }
+
+    @if (errorKey(); as key) {
+      <p class="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700" role="alert">
+        {{ key | translate }}
+      </p>
+    }
+  }
+
+  <ng-container modal-footer>
+    <button
+      type="button"
+      class="rounded-lg border border-slate-300 px-4 py-2 text-sm hover:bg-slate-50"
+      (click)="closed.emit()"
+    >
+      {{ 'common.cancel' | translate }}
+    </button>
+    <button
+      type="button"
+      class="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50"
+      [disabled]="!complete() || saving()"
+      (click)="confirm()"
+    >
+      {{ 'teachers.disable.confirm' | translate }}
+    </button>
+  </ng-container>
+</app-model>

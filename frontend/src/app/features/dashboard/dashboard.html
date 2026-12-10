@@ -1,0 +1,130 @@
+@if (vm(); as v) {
+  <div class="mx-auto flex max-w-7xl flex-col gap-6">
+    <!-- الترحيب -->
+    <section class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <h2 class="text-2xl font-bold">
+          {{ 'dashboard.welcome' | translate: { name: user().fullName.split(' ')[0] } }}
+        </h2>
+        <p class="text-slate-500">{{ 'dashboard.subtitle' | translate }}</p>
+      </div>
+      <div
+        class="flex items-center gap-2 self-start rounded-lg bg-white px-4 py-2 text-sm shadow-sm"
+      >
+        <i class="fa-regular fa-calendar text-brand-600"></i>
+        {{ todayLabel() }}
+      </div>
+    </section>
+
+    <!-- الإحصائيات -->
+    <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      @for (s of v.stats; track s.key) {
+        <app-stat-card
+          [label]="'dashboard.stats.' + s.key | translate"
+          [value]="s.value"
+          [icon]="s.icon"
+          [tone]="s.tone"
+          [delta]="s.delta"
+        />
+      }
+    </section>
+
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-5">
+      <!-- جدول اليوم -->
+      <section class="rounded-xl bg-white p-5 shadow-sm lg:col-span-3">
+        <header class="mb-4 flex items-center justify-between">
+          <h3 class="flex items-center gap-2 font-semibold">
+            <i class="fa-regular fa-calendar-days text-brand-600"></i>
+            {{ 'dashboard.schedule.title' | translate }}
+          </h3>
+          <span class="text-sm text-slate-400">
+            {{ 'common.viewAll' | translate }}
+            <i class="fa-solid fa-arrow-right icon-dir text-xs"></i>
+          </span>
+        </header>
+
+        @for (s of v.schedule; track s.id) {
+          <article class="flex items-center gap-3 border-t border-slate-100 py-3 first:border-t-0">
+            <span
+              class="h-2.5 w-2.5 shrink-0 rounded-full"
+              [class]="s.active ? 'bg-brand-600' : 'bg-slate-300'"
+            ></span>
+            <bdi class="w-32 shrink-0 text-sm text-slate-500">{{ s.range }}</bdi>
+            <div class="min-w-0 flex-1">
+              <h4 class="truncate text-sm font-semibold">{{ s.title }}</h4>
+              <p class="truncate text-xs text-slate-500">{{ s.teacher }}</p>
+            </div>
+            <span
+              class="shrink-0 rounded-full px-3 py-1 text-xs font-medium"
+              [class]="s.statusClass"
+            >
+              {{ 'dashboard.status.' + s.status | translate }}
+            </span>
+          </article>
+        } @empty {
+          <p class="py-6 text-center text-sm text-slate-400">
+            {{ 'dashboard.schedule.empty' | translate }}
+          </p>
+        }
+      </section>
+
+      <!-- ملخص الحضور -->
+      <section class="rounded-xl bg-white p-5 shadow-sm lg:col-span-2">
+        <h3 class="mb-4 flex items-center gap-2 font-semibold">
+          <i class="fa-solid fa-people-group text-brand-600"></i>
+          {{ 'dashboard.attendance.title' | translate }}
+        </h3>
+
+        <div class="flex flex-wrap items-center justify-around gap-6">
+          <div
+            class="flex h-36 w-36 items-center justify-center rounded-full"
+            [style.background]="v.attendance.gradient"
+            role="img"
+            [attr.aria-label]="
+              ('dashboard.attendance.present' | translate) + ' ' + v.attendance.present
+            "
+          >
+            <div class="flex h-24 w-24 flex-col items-center justify-center rounded-full bg-white">
+              <span class="text-xl font-bold">{{ v.attendance.overall }}</span>
+              <small class="text-slate-500">{{ 'dashboard.attendance.overall' | translate }}</small>
+            </div>
+          </div>
+
+          <ul class="space-y-2 text-sm">
+            <li class="flex items-center gap-2">
+              <span class="h-2.5 w-2.5 rounded-full bg-blue-600"></span>
+              {{ 'dashboard.attendance.present' | translate }} <b>{{ v.attendance.present }}</b>
+            </li>
+            <li class="flex items-center gap-2">
+              <span class="h-2.5 w-2.5 rounded-full bg-red-500"></span>
+              {{ 'dashboard.attendance.absent' | translate }} <b>{{ v.attendance.absent }}</b>
+            </li>
+            <li class="flex items-center gap-2">
+              <span class="h-2.5 w-2.5 rounded-full bg-amber-500"></span>
+              {{ 'dashboard.attendance.late' | translate }} <b>{{ v.attendance.late }}</b>
+            </li>
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <!-- آخر الأنشطة -->
+    <section class="rounded-xl bg-white p-5 shadow-sm">
+      <h3 class="mb-4 flex items-center gap-2 font-semibold">
+        <i class="fa-solid fa-bolt text-brand-600"></i>
+        {{ 'dashboard.activity.title' | translate }}
+      </h3>
+      @for (a of v.activities; track a.id) {
+        <article class="flex items-center gap-3 border-t border-slate-100 py-3 first:border-t-0">
+          <i [class]="a.icon + ' w-5 text-center ' + a.cls"></i>
+          <p class="min-w-0 flex-1 truncate text-sm">{{ a.key | translate: a.params }}</p>
+          <small class="shrink-0 text-slate-400">{{ a.when }}</small>
+        </article>
+      }
+    </section>
+
+    <p class="text-center text-xs text-slate-400">{{ 'dashboard.mockNotice' | translate }}</p>
+  </div>
+} @else {
+  <p class="py-10 text-center text-slate-400">{{ 'common.loading' | translate }}</p>
+}

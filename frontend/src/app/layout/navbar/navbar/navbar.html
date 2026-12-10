@@ -1,0 +1,109 @@
+<header
+  class="sticky top-0 z-30 flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-3 md:px-6"
+>
+  <button
+    type="button"
+    class="rounded-md p-2 text-slate-500 hover:bg-slate-100"
+    [attr.aria-label]="'nav.toggle' | translate"
+    aria-controls="sidebar"
+    [attr.aria-expanded]="layout.mobileOpen() || !layout.collapsed()"
+    (click)="layout.toggle()"
+  >
+    <i class="fa-solid fa-bars text-lg"></i>
+  </button>
+
+  <label
+    class="hidden min-w-0 max-w-md flex-1 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 focus-within:border-brand-600 sm:flex"
+  >
+    <i class="fa-solid fa-magnifying-glass text-slate-400"></i>
+    <input
+      #searchInput
+      type="search"
+      name="search"
+      class="min-w-0 flex-1 bg-transparent text-sm outline-none"
+      [placeholder]="'navbar.searchPlaceholder' | translate"
+    />
+    <kbd
+      class="rounded border border-slate-200 bg-white px-1.5 text-[11px] text-slate-400"
+      dir="ltr"
+      >Ctrl K</kbd
+    >
+  </label>
+
+  <div class="ms-auto flex items-center gap-2 sm:gap-3">
+    <!-- السنتر النشط: لو المستخدم عضو في أكتر من سنتر يقدر يبدّل -->
+    @if (auth.user().centers.length > 1) {
+      <select
+        class="max-w-40 rounded-md border border-slate-200 bg-white px-2 py-1.5 text-sm"
+        [attr.aria-label]="'common.center' | translate"
+        [value]="auth.activeCenter().id"
+        (change)="onCenterChange($event)"
+      >
+        @for (c of auth.user().centers; track c.id) {
+          <option [value]="c.id">{{ c.name }}</option>
+        }
+      </select>
+    } @else {
+      <span class="hidden max-w-40 truncate text-sm text-slate-500 lg:inline">{{
+        auth.activeCenter().name
+      }}</span>
+    }
+
+    <button
+      type="button"
+      class="rounded-md border border-slate-200 px-2.5 py-1.5 text-sm font-medium hover:bg-slate-100"
+      [attr.aria-label]="'common.language' | translate"
+      (click)="language.toggle()"
+    >
+      {{
+        language.lang() === 'ar' ? ('common.english' | translate) : ('common.arabic' | translate)
+      }}
+    </button>
+
+    @if (showDevTools) {
+      <select
+        class="hidden rounded-md border border-dashed border-amber-400 bg-amber-50 px-2 py-1.5 text-xs lg:block"
+        [attr.aria-label]="'common.devRole' | translate"
+        [title]="'common.devRole' | translate"
+        [value]="auth.role()"
+        (change)="onRoleChange($event)"
+      >
+        @for (r of roles; track r) {
+          <option [value]="r">{{ 'roles.' + r | translate }}</option>
+        }
+      </select>
+    }
+
+    <button
+      type="button"
+      class="relative rounded-md p-2 text-slate-500 hover:bg-slate-100"
+      [attr.aria-label]="'navbar.notifications' | translate"
+    >
+      <i class="fa-regular fa-bell text-lg"></i>
+      <span
+        class="absolute end-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] text-white"
+        >3</span
+      >
+    </button>
+
+    <button
+      type="button"
+      class="hidden rounded-md p-2 text-slate-500 hover:bg-slate-100 sm:block"
+      [attr.aria-label]="'navbar.help' | translate"
+    >
+      <i class="fa-regular fa-circle-question text-lg"></i>
+    </button>
+
+    <div class="flex items-center gap-2">
+      <span
+        class="flex h-9 w-9 items-center justify-center rounded-full bg-brand-600 text-sm font-semibold text-white"
+        aria-hidden="true"
+        >{{ initials() }}</span
+      >
+      <div class="hidden leading-tight md:block">
+        <div class="text-sm font-semibold">{{ auth.user().fullName }}</div>
+        <small class="text-slate-500">{{ 'roles.' + auth.role() | translate }}</small>
+      </div>
+    </div>
+  </div>
+</header>

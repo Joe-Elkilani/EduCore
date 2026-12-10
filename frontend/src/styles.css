@@ -1,0 +1,28 @@
+/* You can add global styles to this file, and also import other style files */
+
+@import 'tailwindcss';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-400.css';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-600.css';
+@import '@fontsource/ibm-plex-sans-arabic/latin-400.css';
+@import '@fontsource/ibm-plex-sans-arabic/latin-600.css';
+@theme {
+  --color-brand-950: #10234d;
+  --color-brand-900: #172554;
+  --color-brand-700: #1d4ed8;
+  --color-brand-600: #2563eb;
+  --color-brand-400: #60a5fa;
+  --color-brand-100: #dbeafe;
+  --color-surface: #f8fafc;
+
+  --font-sans: 'IBM Plex Sans Arabic', 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    @apply bg-surface text-slate-800 antialiased;
+  }
+
+  .icon-dir {
+    @apply rtl:-scale-x-100;
+  }
+}

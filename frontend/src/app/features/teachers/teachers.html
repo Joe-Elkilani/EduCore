@@ -1,0 +1,180 @@
+<div class="mx-auto flex max-w-7xl flex-col gap-5">
+  <header class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h2 class="text-2xl font-bold">{{ 'teachers.title' | translate }}</h2>
+      <p class="text-slate-500">{{ 'teachers.subtitle' | translate }}</p>
+    </div>
+    <button
+      type="button"
+      class="inline-flex items-center justify-center gap-2 self-start rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-700"
+      (click)="addOpen.set(true)"
+    >
+      <i class="fa-solid fa-plus"></i>
+      {{ 'teachers.add' | translate }}
+    </button>
+  </header>
+
+  @if (notice(); as n) {
+    <div
+      class="flex items-start justify-between gap-3 rounded-lg p-3 text-sm"
+      [class]="n.type === 'success' ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-700'"
+      [attr.role]="n.type === 'error' ? 'alert' : 'status'"
+    >
+      <span>{{ n.key | translate: n.params }}</span>
+      <button
+        type="button"
+        class="opacity-60 hover:opacity-100"
+        [attr.aria-label]="'common.close' | translate"
+        (click)="dismissNotice()"
+      >
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+  }
+
+  <section class="rounded-xl bg-white p-4 shadow-sm md:p-5">
+    <div class="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+      <div
+        class="flex flex-wrap gap-2"
+        role="tablist"
+        [attr.aria-label]="'teachers.filter.label' | translate"
+      >
+        @for (f of filters; track f) {
+          <button
+            type="button"
+            role="tab"
+            class="rounded-full px-3.5 py-1.5 text-sm"
+            [class]="
+              filter() === f
+                ? 'bg-brand-600 text-white'
+                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+            "
+            [attr.aria-selected]="filter() === f"
+            (click)="filter.set(f)"
+          >
+            {{ 'teachers.filter.' + f | translate }}
+            <span class="ms-1 opacity-75">{{ counts()[f] }}</span>
+          </button>
+        }
+      </div>
+
+      <label
+        class="flex min-w-0 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 focus-within:border-brand-600 md:w-72"
+      >
+        <i class="fa-solid fa-magnifying-glass text-slate-400"></i>
+        <input
+          type="search"
+          class="min-w-0 flex-1 bg-transparent text-sm outline-none"
+          [placeholder]="'teachers.searchPlaceholder' | translate"
+          [value]="query()"
+          (input)="setQuery($event)"
+        />
+      </label>
+    </div>
+
+    @if (teachers() === null) {
+      <p class="py-10 text-center text-slate-400">{{ 'common.loading' | translate }}</p>
+    } @else if (visible().length === 0) {
+      <p class="py-10 text-center text-slate-400">
+        {{ (teachers()!.length === 0 ? 'teachers.empty' : 'teachers.noResults') | translate }}
+      </p>
+    } @else {
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[40rem] text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 text-start text-xs text-slate-500">
+              <th class="px-3 py-2 text-start font-medium">
+                {{ 'teachers.table.name' | translate }}
+              </th>
+              <th class="px-3 py-2 text-start font-medium">
+                {{ 'teachers.table.phone' | translate }}
+              </th>
+              <th class="px-3 py-2 text-start font-medium">
+                {{ 'teachers.table.groups' | translate }}
+              </th>
+              <th class="px-3 py-2 text-start font-medium">
+                {{ 'teachers.table.status' | translate }}
+              </th>
+              <th class="px-3 py-2 text-end font-medium">
+                {{ 'teachers.table.actions' | translate }}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (t of visible(); track t.membershipId) {
+              <tr class="border-b border-slate-100 last:border-b-0">
+                <td class="px-3 py-3">
+                  <div class="flex items-center gap-3">
+                    <span
+                      class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-100 text-sm font-semibold text-brand-700"
+                      aria-hidden="true"
+                    >
+                      {{ t.fullName.charAt(0) }}
+                    </span>
+                    <div class="min-w-0">
+                      <div class="truncate font-medium">{{ t.fullName }}</div>
+                      @if (t.email) {
+                        <bdi class="block truncate text-xs text-slate-400">{{ t.email }}</bdi>
+                      }
+                    </div>
+                  </div>
+                </td>
+                <td class="px-3 py-3">
+                  <bdi>{{ t.phone }}</bdi>
+                </td>
+                <td class="px-3 py-3">{{ t.activeGroups }}</td>
+                <td class="px-3 py-3">
+                  <span
+                    class="rounded-full px-3 py-1 text-xs font-medium"
+                    [class]="
+                      t.status === 'active'
+                        ? 'bg-emerald-100 text-emerald-700'
+                        : 'bg-slate-200 text-slate-600'
+                    "
+                  >
+                    {{ 'teachers.status.' + t.status | translate }}
+                  </span>
+                </td>
+                <td class="px-3 py-3 text-end">
+                  @if (t.status === 'active') {
+                    <button
+                      type="button"
+                      class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50"
+                      (click)="startDisable(t)"
+                    >
+                      {{ 'teachers.actions.disable' | translate }}
+                    </button>
+                  } @else {
+                    <button
+                      type="button"
+                      class="rounded-lg border border-emerald-200 px-3 py-1.5 text-xs font-medium text-emerald-700 hover:bg-emerald-50"
+                      (click)="enable(t)"
+                    >
+                      {{ 'teachers.actions.enable' | translate }}
+                    </button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+
+  <p class="text-center text-xs text-slate-400">{{ 'common.mockNotice' | translate }}</p>
+</div>
+
+<app-teacher-form-dialog
+  [open]="addOpen()"
+  (closed)="addOpen.set(false)"
+  (saved)="onAdded($event)"
+/>
+
+<app-disable-teacher-dialog
+  [impact]="impact()"
+  [saving]="disabling()"
+  [errorKey]="disableErrorKey()"
+  (closed)="closeDisable()"
+  (confirmed)="confirmDisable($event)"
+/>

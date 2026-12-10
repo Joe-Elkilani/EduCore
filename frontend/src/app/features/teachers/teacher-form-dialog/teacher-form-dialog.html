@@ -1,0 +1,108 @@
+<app-model [open]="open()" [title]="'teachers.form.title' | translate" (closed)="closed.emit()">
+  <form
+    id="teacher-form"
+    [formGroup]="form"
+    (ngSubmit)="submit()"
+    class="flex flex-col gap-4"
+    novalidate
+  >
+    <div>
+      <label for="t-name" class="mb-1 block text-sm font-medium">{{
+        'teachers.form.fullName' | translate
+      }}</label>
+      <input
+        id="t-name"
+        type="text"
+        formControlName="fullName"
+        autocomplete="off"
+        class="w-full rounded-lg border border-slate-300 px-3 py-2 outline-none focus:border-brand-600"
+        [attr.aria-invalid]="invalid('fullName')"
+      />
+      @if (invalid('fullName')) {
+        <p class="mt-1 text-xs text-red-600">
+          {{
+            (form.controls.fullName.hasError('required')
+              ? 'teachers.form.errors.required'
+              : 'teachers.form.errors.minLength'
+            ) | translate
+          }}
+        </p>
+      }
+    </div>
+
+    <div>
+      <label for="t-phone" class="mb-1 block text-sm font-medium">{{
+        'teachers.form.phone' | translate
+      }}</label>
+      <input
+        id="t-phone"
+        type="tel"
+        inputmode="numeric"
+        formControlName="phone"
+        dir="ltr"
+        placeholder="01XXXXXXXXX"
+        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-start outline-none focus:border-brand-600"
+        [attr.aria-invalid]="invalid('phone')"
+      />
+      @if (invalid('phone')) {
+        <p class="mt-1 text-xs text-red-600">
+          {{
+            (form.controls.phone.hasError('required')
+              ? 'teachers.form.errors.required'
+              : 'teachers.form.errors.phone'
+            ) | translate
+          }}
+        </p>
+      }
+    </div>
+
+    <div>
+      <label for="t-email" class="mb-1 block text-sm font-medium">
+        {{ 'teachers.form.email' | translate }}
+        <span class="text-xs font-normal text-slate-400"
+          >({{ 'teachers.form.optional' | translate }})</span
+        >
+      </label>
+      <input
+        id="t-email"
+        type="email"
+        formControlName="email"
+        dir="ltr"
+        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-start outline-none focus:border-brand-600"
+        [attr.aria-invalid]="invalid('email')"
+      />
+      @if (invalid('email')) {
+        <p class="mt-1 text-xs text-red-600">{{ 'teachers.form.errors.email' | translate }}</p>
+      }
+    </div>
+
+    <p class="rounded-lg bg-brand-100/60 p-3 text-xs text-slate-600">
+      <i class="fa-solid fa-circle-info me-1 text-brand-600"></i
+      >{{ 'teachers.form.linkHint' | translate }}
+    </p>
+
+    @if (errorKey(); as key) {
+      <p class="rounded-lg bg-red-50 p-3 text-sm text-red-700" role="alert">
+        {{ key | translate }}
+      </p>
+    }
+  </form>
+
+  <ng-container modal-footer>
+    <button
+      type="button"
+      class="rounded-lg border border-slate-300 px-4 py-2 text-sm hover:bg-slate-50"
+      (click)="closed.emit()"
+    >
+      {{ 'common.cancel' | translate }}
+    </button>
+    <button
+      type="submit"
+      form="teacher-form"
+      class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-60"
+      [disabled]="saving()"
+    >
+      {{ 'teachers.form.save' | translate }}
+    </button>
+  </ng-container>
+</app-model>

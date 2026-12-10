@@ -1,0 +1,7 @@
+<section class="mx-auto mt-16 max-w-lg rounded-xl bg-white p-8 text-center shadow-sm">
+  <i class="fa-solid fa-graduation-cap mb-4 text-5xl text-brand-600"></i>
+  <h2 class="mb-2 text-2xl font-bold">{{ 'welcomePage.title' | translate }}</h2>
+  <p class="text-slate-500">
+    {{ 'welcomePage.body' | translate: { role: 'roles.' + auth.role() | translate } }}
+  </p>
+</section>

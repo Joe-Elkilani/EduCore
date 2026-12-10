@@ -1,0 +1,60 @@
+<aside
+  id="sidebar"
+  class="fixed inset-y-0 inset-s-0 z-50 flex w-64 flex-col overflow-hidden bg-brand-950 px-3 py-6 text-white transition-all duration-300 md:static md:min-h-screen md:translate-x-0 md:shrink-0 md:rtl:translate-x-0"
+  [class]="asideClass()"
+>
+  <div class="mb-8 flex items-center gap-3 px-2" [class]="logoClass()">
+    <i class="fa-solid fa-graduation-cap text-4xl text-brand-400"></i>
+    <div [class]="labelClass()">
+      <h1 class="text-xl font-semibold leading-tight">{{ 'app.name' | translate }}</h1>
+      <small class="text-[11px] text-slate-300">{{ 'app.tagline' | translate }}</small>
+    </div>
+  </div>
+
+  <nav class="flex flex-col gap-1" aria-label="Main">
+    @for (item of mainItems(); track item.key) {
+      @if (item.route) {
+        <a
+          [routerLink]="item.route"
+          routerLinkActive="bg-brand-600 text-white"
+          [title]="'nav.' + item.key | translate"
+          class="flex items-center gap-3 rounded-lg px-4 py-3 text-sm text-slate-200 hover:bg-brand-600/80"
+          (click)="layout.closeMobile()"
+        >
+          <i [class]="item.icon + ' w-5 text-center'"></i>
+          <span [class]="labelClass()">{{ 'nav.' + item.key | translate }}</span>
+        </a>
+      } @else {
+        <span
+          class="flex cursor-not-allowed items-center gap-3 rounded-lg px-4 py-3 text-sm text-slate-400"
+          aria-disabled="true"
+          [title]="'nav.comingSoon' | translate"
+        >
+          <i [class]="item.icon + ' w-5 text-center'"></i>
+          <span [class]="labelClass()">{{ 'nav.' + item.key | translate }}</span>
+          <span
+            class="ms-auto rounded-full bg-white/10 px-2 py-0.5 text-[10px]"
+            [class]="labelClass()"
+            >{{ 'common.soon' | translate }}</span
+          >
+        </span>
+      }
+    }
+  </nav>
+
+  @if (footerItems().length) {
+    <hr class="my-3 border-slate-600" />
+    <nav class="flex flex-col gap-1" aria-label="Secondary">
+      @for (item of footerItems(); track item.key) {
+        <span
+          class="flex cursor-not-allowed items-center gap-3 rounded-lg px-4 py-3 text-sm text-slate-400"
+          aria-disabled="true"
+          [title]="'nav.comingSoon' | translate"
+        >
+          <i [class]="item.icon + ' w-5 text-center'"></i>
+          <span [class]="labelClass()">{{ 'nav.' + item.key | translate }}</span>
+        </span>
+      }
+    </nav>
+  }
+</aside>
