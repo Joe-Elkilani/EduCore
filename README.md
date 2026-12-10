@@ -1,4 +1,4 @@
-# EduCore
+# MADRAK
 
 A web platform for organizing and managing tutoring centers. Built as a graduation project for a Full Stack Diploma by a team of three.
 
