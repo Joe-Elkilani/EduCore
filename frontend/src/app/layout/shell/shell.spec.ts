@@ -1,3 +1,5 @@
+import { provideRouter } from '@angular/router';
+import { provideTranslateService } from '@ngx-translate/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Shell } from './shell';
 
@@ -7,6 +9,7 @@ describe('Shell', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      providers: [provideTranslateService(), provideRouter([])],
       imports: [Shell],
     }).compileComponents();
 

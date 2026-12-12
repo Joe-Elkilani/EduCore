@@ -1,4 +1,4 @@
-import { UserRole } from '../user/user';
+import { UserRole } from '../interfaces/user/user';
 
 export interface Navitems {
   key: string;

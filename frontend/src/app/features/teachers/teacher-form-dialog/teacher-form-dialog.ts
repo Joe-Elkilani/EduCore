@@ -8,16 +8,16 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { AddTeacherResult, TeacherError } from '../../../core/interfaces/teachers/taechers.model';
-import { Teachersservice } from '../../../core/services/teachers/teachersservice';
+import { AddTeacherResult, TeacherError } from '../../../core/interfaces/teachers/teachers.model';
+import { TeachersService } from '../../../core/services/teachers/teachers.service';
 import { Auth } from '../../../core/services/auth/auth';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Model } from '../../../shared/ui/model/model';
+import { Modal } from '../../../shared/ui/modal/modal';
 
 const EG_MOBILE = /^01[0125]\d{8}$/;
 @Component({
-  imports: [ReactiveFormsModule, TranslatePipe, Model],
+  imports: [ReactiveFormsModule, TranslatePipe, Modal],
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-teacher-form-dialog',
   styleUrl: './teacher-form-dialog.css',
@@ -29,7 +29,7 @@ export class TeacherFormDialog {
   readonly saved = output<AddTeacherResult>();
 
   private readonly fb = inject(FormBuilder).nonNullable;
-  private readonly service = inject(Teachersservice);
+  private readonly service = inject(TeachersService);
   private readonly auth = inject(Auth);
 
   protected readonly saving = signal(false);

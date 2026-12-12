@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { Shell } from './layout/shell/shell/shell';
+import { Shell } from './layout/shell/shell';
 import { roleGuard } from './core/guards/role/role-guard';
 
 export const routes: Routes = [

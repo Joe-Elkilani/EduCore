@@ -1,5 +1,5 @@
 import { DashboardService } from './../../core/services/dashboard/dashboard.service';
-import { Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { switchMap } from 'rxjs';
 import { Auth } from '../../core/services/auth/auth';
@@ -20,6 +20,7 @@ const ACTIVITY_STYLE: Record<ActivityType, { icon: string; cls: string }> = {
   attendanceMarked: { icon: 'fa-solid fa-circle-check', cls: 'text-emerald-600' },
 };
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TranslatePipe, StatCard],
   selector: 'app-dashboard',
   styleUrl: './dashboard.css',

@@ -13,11 +13,11 @@ let nextId = 0;
 @Component({
   imports: [TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  selector: 'app-model',
-  styleUrl: './model.css',
-  templateUrl: './model.html',
+  selector: 'app-modal',
+  styleUrl: './modal.css',
+  templateUrl: './modal.html',
 })
-export class Model {
+export class Modal {
   readonly open = input.required<boolean>();
   readonly title = input.required<string>();
   readonly closed = output<void>();

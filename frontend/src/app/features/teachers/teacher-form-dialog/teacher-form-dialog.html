@@ -1,4 +1,4 @@
-<app-model [open]="open()" [title]="'teachers.form.title' | translate" (closed)="closed.emit()">
+<app-modal [open]="open()" [title]="'teachers.form.title' | translate" (closed)="closed.emit()">
   <form
     id="teacher-form"
     [formGroup]="form"
@@ -105,4 +105,4 @@
       {{ 'teachers.form.save' | translate }}
     </button>
   </ng-container>
-</app-model>
+</app-modal>

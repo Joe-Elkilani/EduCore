@@ -1,3 +1,4 @@
+import { provideTranslateService } from '@ngx-translate/core';
 import { TestBed } from '@angular/core/testing';
 import { Language } from './language';
 
@@ -5,7 +6,7 @@ describe('Language', () => {
   let service: Language;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
+    TestBed.configureTestingModule({ providers: [provideTranslateService()] });
     service = TestBed.inject(Language);
   });
 

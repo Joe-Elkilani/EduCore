@@ -7,9 +7,9 @@ import {
   SEED_MEMBERSHIPS,
   SEED_UNAVAILABILITY,
   SEED_USERS,
-} from '../../interfaces/teachers/teachers.mock';
+} from './teachers.mock';
 import { Observable, defer, of, delay, throwError } from 'rxjs';
-import { TimeSlot, anyOverlap } from '../../interfaces/schedule-conflict/schedule-conflict';
+import { TimeSlot, anyOverlap } from '../../scheduling/schedule-conflict';
 import {
   TeacherRow,
   NewTeacherInput,
@@ -20,10 +20,10 @@ import {
   SubstituteOption,
   GroupDecision,
   ConflictInfo,
-} from '../../interfaces/teachers/taechers.model';
+} from '../../interfaces/teachers/teachers.model';
 
 @Service()
-export class Teachersservice {
+export class TeachersService {
   private users: MockUser[] = SEED_USERS.map((u) => ({ ...u }));
   private memberships: MockMembership[] = SEED_MEMBERSHIPS.map((m) => ({ ...m }));
   private groups: MockGroup[] = SEED_GROUPS.map((g) => ({
