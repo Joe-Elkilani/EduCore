@@ -1,0 +1,1186 @@
+diff --git a/README.md b/README.md
+index 2b627fe..b06f3d0 100644
+--- a/README.md
++++ b/README.md
+@@ -8,7 +8,7 @@
+ ```
+ Madrak/
+ ├── frontend/   Angular 22 + Tailwind CSS 4 + ngx-translate (عربي/English، RTL/LTR)
+-├── backend/    ASP.NET Core Web API + EF Core + SQL Server   (لسه هنبدأه، شوف backend/README.md)
++├── backend/    ASP.NET Core Web API + EF Core + SQL Server   (ASP.NET Core Web API، الحل في `backend/MADRAK/MADRAK.slnx`)
+ ├── docs/       القرارات، نطاق المشروع، الصلاحيات، الـ Data Model
+ └── README.md
+ ```
+@@ -36,7 +36,6 @@ npm start          # http://localhost:4200
+ | [docs/02-permissions.md](docs/02-permissions.md) | مصفوفة الصلاحيات (**مسودة محتاجة موافقتكم**) |
+ | [docs/03-data-model.md](docs/03-data-model.md) | الكيانات والعلاقات و Multi-center |
+ | [docs/04-decisions.md](docs/04-decisions.md) | القرارات التقنية وأسبابها (Angular, Tailwind, i18n…) |
+-| [docs/05-code-walkthrough.md](docs/05-code-walkthrough.md) | **دليل فهم الكود والتنظيم** (ابدأوا بيه لو الكود مش واضح) |
+ 
+ ## طريقة الشغل (Git)
+ 
+@@ -50,7 +49,7 @@ npm start          # http://localhost:4200
+ ## قواعد أساسية للكود
+ 
+ 1. **الـ Components متعرفش الداتا جاية منين.** أي داتا بتيجي من Service. دلوقتي الـ Services بترجع Mock،
+-   ولما الـ API يجهز بنبدّل جوه الـ Service بس (مثال: `features/dashboard/dashboard.service.ts`).
++   ولما الـ API يجهز بنبدّل جوه الـ Service بس (مثال: `core/services/dashboard/dashboard.service.ts`).
+ 2. **أي نص ظاهر للمستخدم يتكتب في `frontend/public/i18n/ar.json` و `en.json`** (مفيش نصوص مكتوبة جوه الـ HTML).
+ 3. **استخدموا الـ logical properties في Tailwind** عشان الـ RTL يشتغل لوحده:
+    `ms-*` `me-*` `ps-*` `pe-*` `start-*` `end-*` `text-start` بدل `ml/mr/pl/pr/left/right`.
+diff --git a/backend/MADRAK/MADRAK.Api/Controllers/WeatherForecastController.cs b/backend/MADRAK/MADRAK.Api/Controllers/WeatherForecastController.cs
+deleted file mode 100644
+index d4737c7..0000000
+--- a/backend/MADRAK/MADRAK.Api/Controllers/WeatherForecastController.cs
++++ /dev/null
+@@ -1,26 +0,0 @@
+-using Microsoft.AspNetCore.Mvc;
+-
+-namespace MADRAK.Api.Controllers
+-{
+-    [ApiController]
+-    [Route("[controller]")]
+-    public class WeatherForecastController : ControllerBase
+-    {
+-        private static readonly string[] Summaries =
+-        [
+-            "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
+-        ];
+-
+-        [HttpGet(Name = "GetWeatherForecast")]
+-        public IEnumerable<WeatherForecast> Get()
+-        {
+-            return Enumerable.Range(1, 5).Select(index => new WeatherForecast
+-            {
+-                Date = DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
+-                TemperatureC = Random.Shared.Next(-20, 55),
+-                Summary = Summaries[Random.Shared.Next(Summaries.Length)]
+-            })
+-            .ToArray();
+-        }
+-    }
+-}
+diff --git a/backend/MADRAK/MADRAK.Api/MADRAK.Api.http b/backend/MADRAK/MADRAK.Api/MADRAK.Api.http
+index 7e39870..827c179 100644
+--- a/backend/MADRAK/MADRAK.Api/MADRAK.Api.http
++++ b/backend/MADRAK/MADRAK.Api/MADRAK.Api.http
+@@ -2,10 +2,3 @@
+ 
+ GET {{MADRAK.Api_HostAddress}}/openapi/v1.json
+ Accept: application/json
+-
+-###
+-
+-GET {{MADRAK.Api_HostAddress}}/weatherforecast/
+-Accept: application/json
+-
+-###
+diff --git a/backend/MADRAK/MADRAK.Api/WeatherForecast.cs b/backend/MADRAK/MADRAK.Api/WeatherForecast.cs
+deleted file mode 100644
+index 1e6172c..0000000
+--- a/backend/MADRAK/MADRAK.Api/WeatherForecast.cs
++++ /dev/null
+@@ -1,13 +0,0 @@
+-namespace MADRAK.Api
+-{
+-    public class WeatherForecast
+-    {
+-        public DateOnly Date { get; set; }
+-
+-        public int TemperatureC { get; set; }
+-
+-        public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
+-
+-        public string? Summary { get; set; }
+-    }
+-}
+diff --git a/docs/01-mvp-scope.md b/docs/01-mvp-scope.md
+new file mode 100644
+index 0000000..bcb4bf0
+--- /dev/null
++++ b/docs/01-mvp-scope.md
+@@ -0,0 +1,56 @@
++# نطاق المشروع (MVP) وخطة المراحل
++
++> **الحالة: مقترح من الـ Tech Lead، محتاج موافقة الفريق.**
++> الفكرة: نبدأ بنطاق صغير جداً يشتغل من الأول للآخر، وبعدين نكبّر. أي ميزة بره الـ MVP مش بنبدأها قبل ما الـ MVP يخلص.
++
++## الهدف
++
++مدير سنتر واحد يقدر يدير سنتره بالكامل: يضيف مدرسين وطلاب، يعمل مجموعات وجدول، يسجل حضور، ويسجل مدفوعات.
++وكمان نصمم الداتا من الأول لتدعم **أكتر من سنتر** (Multi-center) حتى لو في الأول بنختبر بسنتر واحد.
++
++## داخل الـ MVP
++
++| # | الميزة | ملاحظات |
++|---|---|---|
++| 1 | تسجيل الدخول (JWT) | بعد ما الـ API يجهز. قبلها Mock |
++| 2 | إدارة المدرسين | إضافة حساب مدرس للسنتر، **تعطيل العضوية** (مش حذف الحساب) |
++| 3 | إدارة الطلاب | + ربط ولي الأمر |
++| 4 | المواد والمجموعات | مجموعة = مادة + مدرس + طلاب |
++| 5 | الجدول والحصص | + منع تعارض مواعيد المدرس |
++| 6 | الحضور والغياب | المدرس/المدير يسجل، الطالب وولي الأمر يشوفوا |
++| 7 | المدفوعات (**تسجيل يدوي**) | تسجيل دفعة نقدية لكل طالب عن شهر. مفيش بوابة دفع أونلاين في الـ MVP |
++| 8 | Dashboard مدير السنتر | الأرقام الأساسية |
++| 9 | عربي + English و RTL | من أول يوم (موجود فعلاً في الـ scaffold) |
++
++## مؤجل (بعد الـ MVP)
++
++- الدفع الأونلاين (فوري / Paymob / فودافون كاش…). **قرار منفصل**: بيحتاج حساب تاجر وعقود وأمان، وده خارج قدرة فريق 3 أفراد بيتعلموا. ابدأوا بالتسجيل اليدوي.
++- الإشعارات (SMS / واتساب / Push) لولي الأمر.
++- التقارير المتقدمة، الامتحانات والدرجات.
++- Audit Log كامل (في الـ MVP نكتفي بتسجيل الأحداث الأساسية لو الوقت سمح).
++- Dark Mode.
++- تطبيق موبايل.
++- **خريطة القاعة (أماكن الطلاب).** ابدأوها 2D (شبكة مقاعد) بعد الـ MVP، ولو عايزينها 3D تبقى مرحلة تانية. التفاصيل في `04-decisions.md`.
++- **واجهة الفروع المتعددة.** الجداول جاهزة (`Branch`, `Room`) والـ MVP بيشتغل بفرع افتراضي واحد.
++- فحص تعارض القاعات.
++
++## خطة المراحل (اقتراح)
++
++| المرحلة | الشغل | بيعتمد على |
++|---|---|---|
++| **0 (خلصت)** | Scaffold: Angular + Tailwind + i18n + Layout + Dashboard (Mock) | – |
++| **1** | صفحات Teachers و Students بـ Mock (واجهة + Forms + Validation) | تعلّم Angular Forms |
++| **2** | Backend: مشروع API + SQL Server + EF Core migrations + Auth + Centers + Teachers + Students، وربطهم بالـ Front | تعلّم Web API |
++| **3** | Subjects + Groups + Schedule + فحص التعارض | المرحلة 2 |
++| **4** | Attendance | المرحلة 3 |
++| **5** | Payments (يدوي) | المرحلة 2 |
++| **6** | واجهات المدرس والطالب وولي الأمر (قراءة في الأغلب) | المراحل 3–5 |
++
++نقطة مهمة: المراحل 1 و 2 ممكن تمشي **بالتوازي** بين أعضاء الفريق (واحد على الـ UI والتاني بيتعلم الـ API).
++
++## تعريف "خلصنا" لأي ميزة
++
++- شغالة بالعربي والإنجليزي، وبشكل سليم في RTL و LTR.
++- شغالة على الموبايل والديسكتوب.
++- الصلاحيات متطبقة (Guard في الـ Front **و** Authorization في الـ API).
++- متراجعة من عضو تاني في الفريق وداخلة `develop`.
+diff --git a/docs/02-permissions.md b/docs/02-permissions.md
+new file mode 100644
+index 0000000..ad71223
+--- /dev/null
++++ b/docs/02-permissions.md
+@@ -0,0 +1,67 @@
++# مصفوفة الصلاحيات (Permission Matrix)
++
++> **الحالة: مسودة مقترحة، محتاجة موافقة الفريق قبل ما نبني الـ Guards والـ API Authorization.**
++> الخانات المكتوبة "(متفق)" جاية من قواعد العمل اللي اتفقتوا عليها. الباقي **اقتراحي**، عدّلوه براحتكم.
++
++## رموز
++
++`C` إضافة · `R` عرض · `U` تعديل · `D` حذف/تعطيل · `—` ممنوع
++
++## قواعد النطاق (Scope) المتفق عليها
++
++1. **مدير السنتر**: يتعامل مع بيانات السنتر اللي بيديره بس (متفق).
++2. **المدرس**: المجموعات المسندة له والطلاب اللي فيها بس، مش كل بيانات السنتر (متفق).
++3. **الطالب**: بياناته هو بس (متفق).
++4. **ولي الأمر**: بيانات أبنائه المرتبطين بحسابه بس (متفق).
++5. **المدرس متعدد السناتر**: حساب واحد، وكل سنتر له عضوية مستقلة. تعطيل العضوية في سنتر **لا يؤثر** على باقي السناتر (متفق).
++6. **لا تُعقد حصة** من غير مدرس مسؤول معتمد، و**لا يتسند مدرس** لمجموعة لو عنده تعارض في المواعيد (متفق).
++
++> ⚠️ **الصلاحية = الدور + العلاقة.** مثلاً "المدرس يشوف الطلاب" لا تعني كل الطلاب، تعني طلاب مجموعاته.
++> ده بيتحقق في كل Query في الـ Backend (`WHERE` بالـ `CenterId` والعلاقة)، مش بس `[Authorize(Roles=…)]`.
++
++## المصفوفة المقترحة
++
++| الكيان | مدير السنتر | مدرس | طالب | ولي أمر |
++|---|---|---|---|---|
++| **المدرسون** | C R U D(تعطيل عضوية) *(متفق على C وD)* | R (بياناته هو) U (بياناته الشخصية) | — | — |
++| **الطلاب** | C R U D(تعطيل) | R (طلاب مجموعاته) | R (نفسه) | R (أبناؤه) |
++| **أولياء الأمور** | C R U | — | — | R U (حسابه) |
++| **المواد** | C R U D | R | R (مواد مجموعاته) | R (مواد مجموعات أبنائه) |
++| **المجموعات** | C R U D | R (المسندة له) | R (مجموعاته) | R (مجموعات أبنائه) |
++| **تسجيل طالب في مجموعة** | C D | — | — | — |
++| **إسناد/تغيير مدرس المجموعة** | C U (مع فحص التعارض) | — | — | — |
++| **الجدول/الحصص** | C R U D | R (حصصه) | R (حصصه) | R (حصص أبنائه) |
++| **الحضور** | R U (تصحيح) | C R (مجموعاته، في وقت الحصة) | R (نفسه) | R (أبناؤه) |
++| **المدفوعات** | C R U | — | R (نفسه) | R (أبناؤه) |
++| **التقارير** | R | R (مجموعاته) | — | — |
++| **Audit Log** | R | — | — | — |
++| **إعدادات السنتر** | R U | — | — | — |
++| **الفروع والقاعات** | C R U D | R (قاعة مجموعاته) | — | — |
++| **أوقات عدم التفرغ للمدرس** | R (حالة "غير متاح" بس، من غير تفاصيل) | C R U D (بتاعته هو) | — | — |
++
++### أسئلة محتاجة قراركم
++
++1. **الحضور:** هل المدرس يقدر يعدّل حضور بعد انتهاء الحصة، ولا المدير بس؟ (اقتراحي: المدرس يسجل أثناء/بعد الحصة بـ ساعات معينة، والتصحيح بعدها للمدير فقط.)
++2. **حذف الطالب:** حذف نهائي ولا تعطيل؟ (اقتراحي: **تعطيل دايماً**، لأن الحضور والمدفوعات القديمة مرتبطة بيه.)
++3. **المدفوعات:** هل المدرس يشوف حالة دفع طلاب مجموعاته؟ (اقتراحي: لأ في الـ MVP.)
++4. **ولي الأمر:** يقدر يعدّل بيانات ابنه؟ (اقتراحي: لأ، يطلب من المدير.)
++5. **تعارض المواعيد:** نفحصه على **كل** السناتر اللي المدرس شغال فيها ولا في السنتر الحالي بس؟
++   اقتراحي: كل السناتر (المدرس ما ينفعش يبقى في مكانين)، لكن من غير ما نكشف تفاصيل سنتر لسنتر تاني،
++   بس رسالة "المدرس مشغول في الوقت ده".
++6. **أكتر من دور لنفس الشخص:** ممكن مدرس يبقى ولي أمر كمان؟ (اقتراحي: أيوه، عن طريق الـ Membership، شوف `03-data-model.md`.)
++
++## ازاي بنطبقها في الكود
++
++- **Frontend:** `roleGuard([...])` على الـ routes، و `roles` في `core/layout/nav-items.ts` لإخفاء اللينكات. (UX فقط.)
++- **Backend (لاحقاً):** `[Authorize(Roles = "...")]` + Policy/Handler بيفحص العلاقة (Resource-based authorization) + فلترة `CenterId` في كل Query.
++- اكتبوا اختبارات للحالات الحساسة: "مدرس يحاول يفتح مجموعة مدرس تاني" → لازم 403/404.
++
++## قرارات اتحسمت (من نقاشنا)
++
++1. **تعارض المواعيد:** بيتفحص على سناتر المنصة كلها **و**على "أوقات عدم التفرغ" اللي المدرس بيسجلها بنفسه (للسناتر الخارجية).
++   المدير يشوف "المدرس غير متاح" بس، من غير تفاصيل. التحذير بيظهر في صفحة المدرس والمدير.
++2. **الطالب في مجموعتين في نفس الوقت:** **تحذير فقط**، مش منع.
++3. **المدفوعات:** تسجيل يدوي في الـ MVP.
++
++> ⚠️ **تنبيه:** "أوقات عدم التفرغ" بيدخلها المدرس بنفسه، فالنظام بيعتمد على صدقه ودقته. ده تحذير مساعد، مش ضمان.
++> لو المدير عايز يتخطى تحذير، يقدر يكمل بعد ما يأكد (ويتسجل في الـ Audit Log).
+diff --git a/docs/03-data-model.md b/docs/03-data-model.md
+new file mode 100644
+index 0000000..d4ed29c
+--- /dev/null
++++ b/docs/03-data-model.md
+@@ -0,0 +1,111 @@
++# الـ Data Model (مسودة)
++
++> **الحالة: مقترح من الـ Tech Lead.** أسماء الحقول والأنواع قابلة للتعديل، لكن **الفكرة المعمارية** (الـ Membership و`CenterId`) أساسية.
++> مش كل حقل هنا متفق عليه من الفريق، راجعوه وقولوا.
++
++## الفكرة الأساسية: حساب واحد + عضويات
++
++الشخص له **حساب عالمي واحد** (`User`)، وعلاقته بكل سنتر بتتسجل في **`CenterMembership`** اللي فيها **الدور** و**الحالة**.
++
++ده بيحل مشاكل كتير مرة واحدة:
++
++- مدرس في سنتر A و B بحساب واحد، وتعطيله في A ما يأثرش على B. *(متفق)*
++- نفس الشخص ممكن يبقى مدرس في سنتر وولي أمر في سنتر تاني.
++- أي جدول فيه `CenterId` يتفلتر بيه، فمفيش تسريب بيانات بين السناتر (Multi-tenancy).
++
++## المخطط
++
++```mermaid
++erDiagram
++    Center ||--o{ CenterMembership : has
++    User ||--o{ CenterMembership : "joins as"
++    User ||--o{ ParentStudent : "parent of"
++    User ||--o{ ParentStudent : "child of"
++    Center ||--o{ Subject : offers
++    Center ||--o{ Group : runs
++    Subject ||--o{ Group : "taught in"
++    CenterMembership ||--o{ Group : "teaches (teacher)"
++    Group ||--o{ GroupEnrollment : has
++    CenterMembership ||--o{ GroupEnrollment : "enrolled (student)"
++    Group ||--o{ Session : schedules
++    Session ||--o{ Attendance : records
++    CenterMembership ||--o{ Attendance : "attends (student)"
++    CenterMembership ||--o{ Payment : "pays (student)"
++    Center ||--o{ AuditLog : logs
++    Center ||--o{ Branch : "has branches"
++    Branch ||--o{ Room : contains
++    Branch ||--o{ Group : hosts
++    Room ||--o{ Group : "default room"
++    Group ||--o{ GroupScheduleSlot : "weekly slots"
++    CenterMembership ||--o{ TeacherUnavailability : "declares busy (teacher)"
++
++    Center { guid Id string Name bool IsActive }
++    User { guid Id string FullName string Phone string Email string PasswordHash }
++    CenterMembership { guid Id guid CenterId guid UserId string Role string Status }
++    ParentStudent { guid ParentUserId guid StudentUserId }
++    Subject { guid Id guid CenterId string Name }
++    Branch { guid Id guid CenterId string Name string Address bool IsActive }
++    Room { guid Id guid BranchId string Name int Capacity }
++    GroupScheduleSlot { guid Id guid GroupId int DayOfWeek time StartTime time EndTime }
++    TeacherUnavailability { guid Id guid TeacherMembershipId int DayOfWeek time StartTime time EndTime string Note }
++    Group { guid Id guid CenterId guid BranchId guid RoomId guid SubjectId guid TeacherMembershipId string Name string Status }
++    GroupEnrollment { guid Id guid GroupId guid StudentMembershipId string Status }
++    Session { guid Id guid GroupId datetime StartsAt datetime EndsAt string Status }
++    Attendance { guid Id guid SessionId guid StudentMembershipId string Status }
++    Payment { guid Id guid CenterId guid StudentMembershipId decimal Amount date ForMonth string Method datetime PaidAt guid ReceivedByMembershipId }
++    AuditLog { guid Id guid CenterId guid ActorUserId string Action string Entity datetime At }
++```
++
++## القيم
++
++| الحقل | القيم |
++|---|---|
++| `CenterMembership.Role` | `center_owner` · `teacher` · `student` · `parent` |
++| `CenterMembership.Status` | `active` · `disabled` |
++| `Group.Status` | `active` · `paused` · `ended` (لما المدرس يتعطل، المجموعة ممكن تفضل `active` من غير مدرس مؤقتاً *(متفق)*) |
++| `Group.TeacherMembershipId` | **Nullable**: المجموعة ممكن تبقى من غير مدرس، لكن **مفيش حصة بتتعقد** من غير مدرس معتمد *(متفق)* |
++| `Attendance.Status` | `present` · `absent` · `late` |
++| `Payment.Method` | `cash` في الـ MVP (وبعدين `online`) |
++
++## قواعد مهمة
++
++1. **كل جدول بيخص سنتر لازم فيه `CenterId`** وكل Query بتتفلتر بيه. ده أهم قاعدة أمان في المشروع.
++2. **العضوية الواحدة فريدة:** `UNIQUE(CenterId, UserId, Role)`.
++3. **مفيش حذف نهائي للأشخاص.** بنعطّل العضوية (`Status = disabled`) عشان الحضور والمدفوعات القديمة تفضل سليمة.
++4. **المدفوعات:** المبلغ `decimal(18,2)`، والعملة EGP ثابتة في الـ MVP.
++5. **التواريخ:** نخزن الوقت UTC ونعرضه بتوقيت القاهرة في الـ Front.
++6. **تعطيل مدرس:** (قاعدة متفق عليها) عرض المجموعات المتأثرة للمدير، وهو يقرر لكل مجموعة تستمر أو تتوقف، ويعتمد بديل نشط في **نفس السنتر**. ده Workflow مش مجرد تغيير حالة، فهو في Phase 3 مش 2.
++
++## إضافات اتفقنا عليها (تعارض المواعيد، الفروع، القاعات)
++
++### 1) المواعيد الأسبوعية بدل الحصة المفردة
++- المجموعة ليها **ميعاد أسبوعي ثابت** في `GroupScheduleSlot` (مثلاً السبت 11:00–12:30).
++- `Session` هي الحصة الفعلية في يوم معين، وبتتولد من الـ slots.
++- **فحص التعارض بيتم على الـ slots** وقت إسناد المدرس أو تعديل الميعاد.
++
++### 2) المدرس بيشتغل في سناتر مش على المنصة: `TeacherUnavailability`
++النظام ميعرفش مواعيد السناتر الخارجية، فالحل:
++- المدرس بنفسه يسجل **أوقات مش متفرغ فيها** (يوم + وقت + ملاحظة اختيارية).
++- بتتفحص مع مواعيد المجموعات **زي أي حصة تانية**.
++- **الخصوصية:** مدير السنتر يشوف "المدرس غير متاح في الوقت ده" **بس**، من غير الملاحظة ومن غير تفاصيل السنتر التاني.
++- تحذير يظهر في صفحة المدرس والمدير وقت الإسناد.
++- بيتفحص كمان عبر سناتر المنصة نفسها (المدرس ما ينفعش يبقى في مكانين).
++
++### 3) الفروع والقاعات
++- `Center` ← `Branch` (فرع) ← `Room` (قاعة، فيها `Capacity`).
++- المجموعة تتبع فرع، وممكن يكون ليها قاعة افتراضية (`RoomId` اختياري).
++- في الـ MVP: **فرع واحد افتراضي بيتعمل أوتوماتيك مع السنتر**، فالمستخدم مش بيحس بالفروع، لكن الجداول جاهزة (إضافة `BranchId` بعدين مؤلمة).
++- فحص تعارض القاعة (مجموعتين في نفس القاعة والوقت) مؤجل مع خريطة القاعة.
++
++## مقابله في الـ Frontend
++
++الـ interfaces الأولية في `frontend/src/app/core/models/user.model.ts` (`UserRole`, `CenterSummary`, `CurrentUser`).
++كل Feature بيضيف interfaces الخاصة بيه جنب الـ Service بتاعه (زي `features/dashboard/dashboard.models.ts`).
++لما نعمل الـ DTOs في الـ API، نطابقهم عليها.
++
++## أسئلة مفتوحة
++
++- الطالب ممكن يبقى في أكتر من سنتر؟ (الـ Model يدعمه، لكن لازم قرار منتج.)
++- هل نحتاج `Payment` على مستوى المجموعة (سعر الشهر لكل مجموعة) ولا مبلغ حر؟ (اقتراحي: مبلغ حر في الـ MVP.)
++- مدة الاحتفاظ بالـ Audit Log ومين يشوفه.
++- الحسابات المكررة للمدرس (نفس الشخص اتضاف بإيميل/رقم مختلف في سنترين): ممكن نمنعها بـ `UNIQUE` على رقم الموبايل ونعمل "ربط بحساب موجود".
+diff --git a/docs/04-decisions.md b/docs/04-decisions.md
+new file mode 100644
+index 0000000..a59b37c
+--- /dev/null
++++ b/docs/04-decisions.md
+@@ -0,0 +1,80 @@
++# القرارات التقنية (ADR مختصر)
++
++كل قرار: **إيه**، **ليه**، **لو عايزين نغيّره إمتى**.
++
++## 1. Angular للـ Frontend  ✅ مؤكد من الفريق
++
++- **ليه:** بتدرسوه في الدبلومة، والمشروع محتاج Routing وGuards وForms وحالة مشتركة بين 4 أدوار، وAngular بيجيبهم جاهزين.
++- **ملاحظة:** القرار القديم (HTML/CSS/JS + Bootstrap) اتلغى. الكود القديم كان صغير (~1100 سطر) واتحول لـ Components.
++- **Standalone Components + Signals + Zoneless** (الافتراضي في Angular 22). مفيش NgModules.
++
++## 2. Tailwind CSS 4  ✅ مؤكد من الفريق
++
++- **ليه:** سرعة في بناء الواجهات، والـ logical properties (`ms-` `me-` `start-`) بتخلي RTL يشتغل من غير CSS إضافي.
++- **الاتفاق:** الألوان tokens في `src/styles.css`. ماحدش يكتب hex في الكومبوننت.
++- **ملاحظة:** Font Awesome لسه مستخدم للأيقونات (نفس اللي كان عندكم).
++- **لو حبيتم UI library جاهزة** (مودالات/جداول/Dropdowns) بعدين: جربوا Angular CDK (headless) أو PrimeNG، ماتبدأوش بيها دلوقتي.
++
++## 3. عربي + English مع RTL من أول يوم  ✅ مؤكد من الفريق
++
++- **المكتبة:** `@ngx-translate` (تبديل اللغة وقت التشغيل من غير إعادة build).
++  بديل: Angular i18n الأصلي (لكنه بيطلع نسخة build لكل لغة، وأصعب في التبديل الفوري).
++- **اللغة الافتراضية:** العربية. الاختيار بيتحفظ في `localStorage`.
++- **الملفات:** `frontend/public/i18n/ar.json` و `en.json`.
++- **الأرقام:** `Intl` مع locale `ar-EG-u-nu-latn` (أرقام لاتينية). غيّروها في `language.service.ts` لو عايزين أرقام عربية.
++- **الخط:** IBM Plex Sans Arabic متثبت محلياً (`@fontsource`) من غير اعتماد على إنترنت.
++- **قاعدة:** المحتوى اللي بيكتبه المستخدم (أسماء مدرسين/مجموعات) بيتعرض زي ما هو من غير ترجمة.
++
++## 4. أكتر من سنتر (Multi-center)  ✅ مؤكد من الفريق
++
++- **التطبيق:** `CenterMembership` + `CenterId` في كل جدول. شوف `03-data-model.md`.
++- **في الـ Front:** `AuthService.activeCenter` هو السنتر النشط، وكل طلب داتا بيتبعت بيه. المدرس متعدد السناتر بيبدّل من الـ Navbar.
++- **تكلفته:** بسيطة لو بدأنا بيه من الأول، ومؤلمة لو أضفناه بعدين.
++
++## 5. المدفوعات  ✅ داخل المشروع، بنطاق صغير
++
++- **الـ MVP:** تسجيل يدوي (نقدي). **بدون** بوابة دفع أونلاين.
++- **ليه:** الدفع الأونلاين فيه تعاقد مع شركة دفع، أمان، Webhooks، استرداد… وده كتير على الـ MVP. ممكن Phase لاحقة.
++
++## 6. Mock-first لحد ما الـ API يجهز  ✅ مؤكد
++
++- كل Feature ليه `*.service.ts` بيرجع `Observable` من داتا تجريبية.
++- لما الـ API يجهز نبدّل الـ implementation جوه الـ Service بـ `HttpClient`، والكومبوننتس ما تتغيرش.
++- الـ DTO في الـ API لازم يطابق الـ interfaces في `*.models.ts` (أو نعدلهم مع بعض).
++
++## 7. الـ Backend: ASP.NET Core Web API + EF Core + SQL Server  ✅ مؤكد
++
++- الحل (solution) جاهز في `backend/MADRAK` بـ 3 مشاريع (Api / Domain / Infrastructure). بيبدأ بعد ما تخلصوا دراسة الـ API.
++
++## 8. الأمان
++
++- **الـ Guards في الـ Front هي UX فقط.** الأمان في الـ Backend (JWT + Authorization + فلترة `CenterId`).
++- ماتخزنوش Token حساس في `localStorage` من غير ما نقرر آلية: (اقتراح: HttpOnly cookie أو Access Token قصير + Refresh). قرار لاحق مع الـ Auth.
++- ماتحطوش أسرار (connection strings, JWT keys) في الـ repo. استخدموا `dotnet user-secrets` محلياً.
++
++## 9. تعارض المواعيد  ✅ مؤكد
++
++- مدرس: فحص على سناتر المنصة + **أوقات عدم التفرغ** اللي بيسجلها بنفسه (للسناتر الخارجية). المدير يشوف "غير متاح" بس.
++- طالب في مجموعتين متداخلتين: تحذير فقط.
++- الفحص في الـ Backend (شرط التداخل: `startA < endB && startB < endA`)، والـ Front يعرض التحذير.
++- شوف `03-data-model.md` (`GroupScheduleSlot`, `TeacherUnavailability`).
++
++## 10. الفروع وخريطة القاعة  🟡 مؤجل بقرار
++
++- **الفروع:** الجداول (`Branch`, `Room`) داخلة من الأول، والواجهة بعد الـ MVP.
++- **خريطة القاعة 3D:** فكرة حلوة وتميّز مشروعكم، **بس** هي لوحدها مشروع صغير (Three.js أو مكتبة مشابهة، محرر للتصميم، حفظ المقاعد…).
++  اقتراحي بالترتيب:
++  1. خريطة **2D** بشبكة مقاعد (صفوف وأعمدة) وسحب الطلاب عليها: بتغطي 90% من الفايدة بـ 10% من الجهد.
++  2. بعد ما تشتغل، عرض 3D للقراءة فقط فوق نفس بيانات المقاعد.
++  ولو الـ 2D خلصت وبقى عندكم وقت، الـ 3D يبقى تحسين مش تأسيس.
++- **المقعد في الداتا:** `SeatAssignment(SessionOrGroup, StudentMembershipId, Row, Col)`: ينضاف بعدين من غير تغيير في اللي بنيناه.
++
++## قرارات لسه مفتوحة
++
++| الموضوع | ملاحظات |
++|---|---|
++| Authentication بالتفصيل | Login بإيه (إيميل/موبايل)؟ Password reset؟ مدة الجلسة؟ |
++| Permission Matrix النهائية | شوف `02-permissions.md` |
++| Audit Log | أي أحداث؟ مدة الاحتفاظ؟ مين يشوفه؟ |
++| تعريف إحصائيات الـ Dashboard | "الطلاب" = الكل ولا النشطين؟ "المجموعة النشطة" يعني إيه؟ نسبة الحضور على أي فترة؟ |
++| مكتبة الـ UI Components | CDK / PrimeNG / نبني بنفسنا |
+diff --git a/frontend/src/app/app.routes.ts b/frontend/src/app/app.routes.ts
+index 15ce6d9..a9e1b53 100644
+--- a/frontend/src/app/app.routes.ts
++++ b/frontend/src/app/app.routes.ts
+@@ -1,5 +1,5 @@
+ import { Routes } from '@angular/router';
+-import { Shell } from './layout/shell/shell/shell';
++import { Shell } from './layout/shell/shell';
+ import { roleGuard } from './core/guards/role/role-guard';
+ 
+ export const routes: Routes = [
+diff --git a/frontend/src/app/app.spec.ts b/frontend/src/app/app.spec.ts
+index f13c264..b8fb6a1 100644
+--- a/frontend/src/app/app.spec.ts
++++ b/frontend/src/app/app.spec.ts
+@@ -1,9 +1,12 @@
++import { provideRouter } from '@angular/router';
++import { provideTranslateService } from '@ngx-translate/core';
+ import { TestBed } from '@angular/core/testing';
+ import { App } from './app';
+ 
+ describe('App', () => {
+   beforeEach(async () => {
+     await TestBed.configureTestingModule({
++      providers: [provideTranslateService(), provideRouter([])],
+       imports: [App],
+     }).compileComponents();
+   });
+@@ -14,10 +17,4 @@ describe('App', () => {
+     expect(app).toBeTruthy();
+   });
+ 
+-  it('should render title', async () => {
+-    const fixture = TestBed.createComponent(App);
+-    await fixture.whenStable();
+-    const compiled = fixture.nativeElement as HTMLElement;
+-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, frontend');
+-  });
+ });
+diff --git a/frontend/src/app/core/interfaces/teachers/taechers.model.ts b/frontend/src/app/core/interfaces/teachers/teachers.model.ts
+similarity index 95%
+rename from frontend/src/app/core/interfaces/teachers/taechers.model.ts
+rename to frontend/src/app/core/interfaces/teachers/teachers.model.ts
+index 37fb3a8..73f17c3 100644
+--- a/frontend/src/app/core/interfaces/teachers/taechers.model.ts
++++ b/frontend/src/app/core/interfaces/teachers/teachers.model.ts
+@@ -1,4 +1,4 @@
+-import { TimeSlot } from '../schedule-conflict/schedule-conflict';
++import { TimeSlot } from '../../scheduling/schedule-conflict';
+ 
+ export type MembershipStatus = 'active' | 'disabled';
+ 
+diff --git a/frontend/src/app/core/interfaces/nav/navitems.ts b/frontend/src/app/core/layout/nav-items.ts
+similarity index 95%
+rename from frontend/src/app/core/interfaces/nav/navitems.ts
+rename to frontend/src/app/core/layout/nav-items.ts
+index cbbc120..30ec50c 100644
+--- a/frontend/src/app/core/interfaces/nav/navitems.ts
++++ b/frontend/src/app/core/layout/nav-items.ts
+@@ -1,4 +1,4 @@
+-import { UserRole } from '../user/user';
++import { UserRole } from '../interfaces/user/user';
+ 
+ export interface Navitems {
+   key: string;
+diff --git a/frontend/src/app/core/interfaces/schedule-conflict/schedule-conflict.ts b/frontend/src/app/core/scheduling/schedule-conflict.ts
+similarity index 100%
+rename from frontend/src/app/core/interfaces/schedule-conflict/schedule-conflict.ts
+rename to frontend/src/app/core/scheduling/schedule-conflict.ts
+diff --git a/frontend/src/app/core/services/dashboard/dashboard.service.spec.ts b/frontend/src/app/core/services/dashboard/dashboard.service.spec.ts
+new file mode 100644
+index 0000000..2842134
+--- /dev/null
++++ b/frontend/src/app/core/services/dashboard/dashboard.service.spec.ts
+@@ -0,0 +1,12 @@
++import { TestBed } from '@angular/core/testing';
++import { firstValueFrom } from 'rxjs';
++import { DashboardService } from './dashboard.service';
++
++describe('DashboardService', () => {
++  it('returns mock dashboard data', async () => {
++    const service = TestBed.inject(DashboardService);
++    const data = await firstValueFrom(service.getDashboard('c-1'));
++    expect(data.stats.totalStudents).toBeGreaterThan(0);
++    expect(data.schedule.length).toBeGreaterThan(0);
++  });
++});
+diff --git a/frontend/src/app/core/services/i18n/language.spec.ts b/frontend/src/app/core/services/i18n/language.spec.ts
+index 18fba4f..9f3c4f4 100644
+--- a/frontend/src/app/core/services/i18n/language.spec.ts
++++ b/frontend/src/app/core/services/i18n/language.spec.ts
+@@ -1,3 +1,4 @@
++import { provideTranslateService } from '@ngx-translate/core';
+ import { TestBed } from '@angular/core/testing';
+ import { Language } from './language';
+ 
+@@ -5,7 +6,7 @@ describe('Language', () => {
+   let service: Language;
+ 
+   beforeEach(() => {
+-    TestBed.configureTestingModule({});
++    TestBed.configureTestingModule({ providers: [provideTranslateService()] });
+     service = TestBed.inject(Language);
+   });
+ 
+diff --git a/frontend/src/app/core/interfaces/teachers/teachers.mock.ts b/frontend/src/app/core/services/teachers/teachers.mock.ts
+similarity index 96%
+rename from frontend/src/app/core/interfaces/teachers/teachers.mock.ts
+rename to frontend/src/app/core/services/teachers/teachers.mock.ts
+index 6769154..1894316 100644
+--- a/frontend/src/app/core/interfaces/teachers/teachers.mock.ts
++++ b/frontend/src/app/core/services/teachers/teachers.mock.ts
+@@ -1,5 +1,5 @@
+-import { TimeSlot } from '../schedule-conflict/schedule-conflict';
+-import { MembershipStatus } from './taechers.model';
++import { TimeSlot } from '../../scheduling/schedule-conflict';
++import { MembershipStatus } from '../../interfaces/teachers/teachers.model';
+ 
+ export interface MockUser {
+   id: string;
+diff --git a/frontend/src/app/core/services/dashboard/dashboard.spec.ts b/frontend/src/app/core/services/teachers/teachers.service.spec.ts
+similarity index 53%
+rename from frontend/src/app/core/services/dashboard/dashboard.spec.ts
+rename to frontend/src/app/core/services/teachers/teachers.service.spec.ts
+index 3a26d6b..28cdbe7 100644
+--- a/frontend/src/app/core/services/dashboard/dashboard.spec.ts
++++ b/frontend/src/app/core/services/teachers/teachers.service.spec.ts
+@@ -1,12 +1,12 @@
+ import { TestBed } from '@angular/core/testing';
+-import { Dashboard } from './dashboard.service';
++import { TeachersService } from './teachers.service';
+ 
+-describe('Dashboard', () => {
+-  let service: Dashboard;
++describe('TeachersService', () => {
++  let service: TeachersService;
+ 
+   beforeEach(() => {
+     TestBed.configureTestingModule({});
+-    service = TestBed.inject(Dashboard);
++    service = TestBed.inject(TeachersService);
+   });
+ 
+   it('should be created', () => {
+diff --git a/frontend/src/app/core/services/teachers/teachersservice.ts b/frontend/src/app/core/services/teachers/teachers.service.ts
+similarity index 96%
+rename from frontend/src/app/core/services/teachers/teachersservice.ts
+rename to frontend/src/app/core/services/teachers/teachers.service.ts
+index 760df0e..26f5d64 100644
+--- a/frontend/src/app/core/services/teachers/teachersservice.ts
++++ b/frontend/src/app/core/services/teachers/teachers.service.ts
+@@ -7,9 +7,9 @@ import {
+   SEED_MEMBERSHIPS,
+   SEED_UNAVAILABILITY,
+   SEED_USERS,
+-} from '../../interfaces/teachers/teachers.mock';
++} from './teachers.mock';
+ import { Observable, defer, of, delay, throwError } from 'rxjs';
+-import { TimeSlot, anyOverlap } from '../../interfaces/schedule-conflict/schedule-conflict';
++import { TimeSlot, anyOverlap } from '../../scheduling/schedule-conflict';
+ import {
+   TeacherRow,
+   NewTeacherInput,
+@@ -20,10 +20,10 @@ import {
+   SubstituteOption,
+   GroupDecision,
+   ConflictInfo,
+-} from '../../interfaces/teachers/taechers.model';
++} from '../../interfaces/teachers/teachers.model';
+ 
+ @Service()
+-export class Teachersservice {
++export class TeachersService {
+   private users: MockUser[] = SEED_USERS.map((u) => ({ ...u }));
+   private memberships: MockMembership[] = SEED_MEMBERSHIPS.map((m) => ({ ...m }));
+   private groups: MockGroup[] = SEED_GROUPS.map((g) => ({
+diff --git a/frontend/src/app/core/services/teachers/teachersservice.spec.ts b/frontend/src/app/core/services/teachers/teachersservice.spec.ts
+deleted file mode 100644
+index 16dc222..0000000
+--- a/frontend/src/app/core/services/teachers/teachersservice.spec.ts
++++ /dev/null
+@@ -1,15 +0,0 @@
+-import { TestBed } from '@angular/core/testing';
+-import { Teachersservice } from './teachersservice';
+-
+-describe('Teachersservice', () => {
+-  let service: Teachersservice;
+-
+-  beforeEach(() => {
+-    TestBed.configureTestingModule({});
+-    service = TestBed.inject(Teachersservice);
+-  });
+-
+-  it('should be created', () => {
+-    expect(service).toBeTruthy();
+-  });
+-});
+diff --git a/frontend/src/app/features/dashboard/dashboard.spec.ts b/frontend/src/app/features/dashboard/dashboard.spec.ts
+index abbb9bd..2f2cc3a 100644
+--- a/frontend/src/app/features/dashboard/dashboard.spec.ts
++++ b/frontend/src/app/features/dashboard/dashboard.spec.ts
+@@ -1,3 +1,5 @@
++import { provideRouter } from '@angular/router';
++import { provideTranslateService } from '@ngx-translate/core';
+ import { ComponentFixture, TestBed } from '@angular/core/testing';
+ import { Dashboard } from './dashboard';
+ 
+@@ -7,6 +9,7 @@ describe('Dashboard', () => {
+ 
+   beforeEach(async () => {
+     await TestBed.configureTestingModule({
++      providers: [provideTranslateService(), provideRouter([])],
+       imports: [Dashboard],
+     }).compileComponents();
+ 
+diff --git a/frontend/src/app/features/dashboard/dashboard.ts b/frontend/src/app/features/dashboard/dashboard.ts
+index 9e6dfbe..700916f 100644
+--- a/frontend/src/app/features/dashboard/dashboard.ts
++++ b/frontend/src/app/features/dashboard/dashboard.ts
+@@ -1,5 +1,5 @@
+ import { DashboardService } from './../../core/services/dashboard/dashboard.service';
+-import { Component, computed, inject } from '@angular/core';
++import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+ import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+ import { switchMap } from 'rxjs';
+ import { Auth } from '../../core/services/auth/auth';
+@@ -20,6 +20,7 @@ const ACTIVITY_STYLE: Record<ActivityType, { icon: string; cls: string }> = {
+   attendanceMarked: { icon: 'fa-solid fa-circle-check', cls: 'text-emerald-600' },
+ };
+ @Component({
++  changeDetection: ChangeDetectionStrategy.OnPush,
+   imports: [TranslatePipe, StatCard],
+   selector: 'app-dashboard',
+   styleUrl: './dashboard.css',
+diff --git a/frontend/src/app/features/teachers/disable-teacher-dialog/disable-teacher-dialog.html b/frontend/src/app/features/teachers/disable-teacher-dialog/disable-teacher-dialog.html
+index 21392d9..5f58bc8 100644
+--- a/frontend/src/app/features/teachers/disable-teacher-dialog/disable-teacher-dialog.html
++++ b/frontend/src/app/features/teachers/disable-teacher-dialog/disable-teacher-dialog.html
+@@ -1,4 +1,4 @@
+-<app-model
++<app-modal
+   [open]="impact() !== null"
+   [title]="'teachers.disable.title' | translate: { name: impact()?.teacher?.fullName ?? '' }"
+   (closed)="closed.emit()"
+@@ -120,4 +120,4 @@
+       {{ 'teachers.disable.confirm' | translate }}
+     </button>
+   </ng-container>
+-</app-model>
++</app-modal>
+diff --git a/frontend/src/app/features/teachers/disable-teacher-dialog/disable-teacher-dialog.spec.ts b/frontend/src/app/features/teachers/disable-teacher-dialog/disable-teacher-dialog.spec.ts
+index 83974a7..d66e382 100644
+--- a/frontend/src/app/features/teachers/disable-teacher-dialog/disable-teacher-dialog.spec.ts
++++ b/frontend/src/app/features/teachers/disable-teacher-dialog/disable-teacher-dialog.spec.ts
+@@ -1,3 +1,5 @@
++import { provideRouter } from '@angular/router';
++import { provideTranslateService } from '@ngx-translate/core';
+ import { ComponentFixture, TestBed } from '@angular/core/testing';
+ import { DisableTeacherDialog } from './disable-teacher-dialog';
+ 
+@@ -7,11 +9,13 @@ describe('DisableTeacherDialog', () => {
+ 
+   beforeEach(async () => {
+     await TestBed.configureTestingModule({
++      providers: [provideTranslateService(), provideRouter([])],
+       imports: [DisableTeacherDialog],
+     }).compileComponents();
+ 
+     fixture = TestBed.createComponent(DisableTeacherDialog);
+     component = fixture.componentInstance;
++    fixture.componentRef.setInput('impact', null);
+     await fixture.whenStable();
+   });
+ 
+diff --git a/frontend/src/app/features/teachers/disable-teacher-dialog/disable-teacher-dialog.ts b/frontend/src/app/features/teachers/disable-teacher-dialog/disable-teacher-dialog.ts
+index 82d393e..1adef74 100644
+--- a/frontend/src/app/features/teachers/disable-teacher-dialog/disable-teacher-dialog.ts
++++ b/frontend/src/app/features/teachers/disable-teacher-dialog/disable-teacher-dialog.ts
+@@ -7,16 +7,18 @@ import {
+   output,
+   signal,
+   untracked,
++  ChangeDetectionStrategy,
+ } from '@angular/core';
+ import { TranslatePipe } from '@ngx-translate/core';
+-import { DisableImpact, GroupDecision } from '../../../core/interfaces/teachers/taechers.model';
++import { DisableImpact, GroupDecision } from '../../../core/interfaces/teachers/teachers.model';
+ import { Language } from '../../../core/services/i18n/language';
+-import { TimeSlot } from '../../../core/interfaces/schedule-conflict/schedule-conflict';
++import { TimeSlot } from '../../../core/scheduling/schedule-conflict';
+ import { Draft } from '../../../core/interfaces/Draft/draft';
+-import { Model } from '../../../shared/ui/model/model';
++import { Modal } from '../../../shared/ui/modal/modal';
+ type Action = 'assign' | 'keepWithoutTeacher' | 'pause';
+ @Component({
+-  imports: [TranslatePipe, Model],
++  changeDetection: ChangeDetectionStrategy.OnPush,
++  imports: [TranslatePipe, Modal],
+   selector: 'app-disable-teacher-dialog',
+   styleUrl: './disable-teacher-dialog.css',
+   templateUrl: './disable-teacher-dialog.html',
+diff --git a/frontend/src/app/features/teachers/teacher-form-dialog/teacher-form-dialog.html b/frontend/src/app/features/teachers/teacher-form-dialog/teacher-form-dialog.html
+index 927050f..97d34d6 100644
+--- a/frontend/src/app/features/teachers/teacher-form-dialog/teacher-form-dialog.html
++++ b/frontend/src/app/features/teachers/teacher-form-dialog/teacher-form-dialog.html
+@@ -1,4 +1,4 @@
+-<app-model [open]="open()" [title]="'teachers.form.title' | translate" (closed)="closed.emit()">
++<app-modal [open]="open()" [title]="'teachers.form.title' | translate" (closed)="closed.emit()">
+   <form
+     id="teacher-form"
+     [formGroup]="form"
+@@ -105,4 +105,4 @@
+       {{ 'teachers.form.save' | translate }}
+     </button>
+   </ng-container>
+-</app-model>
++</app-modal>
+diff --git a/frontend/src/app/features/teachers/teacher-form-dialog/teacher-form-dialog.spec.ts b/frontend/src/app/features/teachers/teacher-form-dialog/teacher-form-dialog.spec.ts
+index f7f9ad6..d84d5bf 100644
+--- a/frontend/src/app/features/teachers/teacher-form-dialog/teacher-form-dialog.spec.ts
++++ b/frontend/src/app/features/teachers/teacher-form-dialog/teacher-form-dialog.spec.ts
+@@ -1,3 +1,5 @@
++import { provideRouter } from '@angular/router';
++import { provideTranslateService } from '@ngx-translate/core';
+ import { ComponentFixture, TestBed } from '@angular/core/testing';
+ import { TeacherFormDialog } from './teacher-form-dialog';
+ 
+@@ -7,11 +9,13 @@ describe('TeacherFormDialog', () => {
+ 
+   beforeEach(async () => {
+     await TestBed.configureTestingModule({
++      providers: [provideTranslateService(), provideRouter([])],
+       imports: [TeacherFormDialog],
+     }).compileComponents();
+ 
+     fixture = TestBed.createComponent(TeacherFormDialog);
+     component = fixture.componentInstance;
++    fixture.componentRef.setInput('open', false);
+     await fixture.whenStable();
+   });
+ 
+diff --git a/frontend/src/app/features/teachers/teacher-form-dialog/teacher-form-dialog.ts b/frontend/src/app/features/teachers/teacher-form-dialog/teacher-form-dialog.ts
+index d935441..b29b00d 100644
+--- a/frontend/src/app/features/teachers/teacher-form-dialog/teacher-form-dialog.ts
++++ b/frontend/src/app/features/teachers/teacher-form-dialog/teacher-form-dialog.ts
+@@ -8,16 +8,16 @@ import {
+   signal,
+   untracked,
+ } from '@angular/core';
+-import { AddTeacherResult, TeacherError } from '../../../core/interfaces/teachers/taechers.model';
+-import { Teachersservice } from '../../../core/services/teachers/teachersservice';
++import { AddTeacherResult, TeacherError } from '../../../core/interfaces/teachers/teachers.model';
++import { TeachersService } from '../../../core/services/teachers/teachers.service';
+ import { Auth } from '../../../core/services/auth/auth';
+ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+ import { TranslatePipe } from '@ngx-translate/core';
+-import { Model } from '../../../shared/ui/model/model';
++import { Modal } from '../../../shared/ui/modal/modal';
+ 
+ const EG_MOBILE = /^01[0125]\d{8}$/;
+ @Component({
+-  imports: [ReactiveFormsModule, TranslatePipe, Model],
++  imports: [ReactiveFormsModule, TranslatePipe, Modal],
+   changeDetection: ChangeDetectionStrategy.OnPush,
+   selector: 'app-teacher-form-dialog',
+   styleUrl: './teacher-form-dialog.css',
+@@ -29,7 +29,7 @@ export class TeacherFormDialog {
+   readonly saved = output<AddTeacherResult>();
+ 
+   private readonly fb = inject(FormBuilder).nonNullable;
+-  private readonly service = inject(Teachersservice);
++  private readonly service = inject(TeachersService);
+   private readonly auth = inject(Auth);
+ 
+   protected readonly saving = signal(false);
+diff --git a/frontend/src/app/features/teachers/teachers.spec.ts b/frontend/src/app/features/teachers/teachers.spec.ts
+index 87ce642..a4ca33e 100644
+--- a/frontend/src/app/features/teachers/teachers.spec.ts
++++ b/frontend/src/app/features/teachers/teachers.spec.ts
+@@ -1,3 +1,5 @@
++import { provideRouter } from '@angular/router';
++import { provideTranslateService } from '@ngx-translate/core';
+ import { ComponentFixture, TestBed } from '@angular/core/testing';
+ import { Teachers } from './teachers';
+ 
+@@ -7,6 +9,7 @@ describe('Teachers', () => {
+ 
+   beforeEach(async () => {
+     await TestBed.configureTestingModule({
++      providers: [provideTranslateService(), provideRouter([])],
+       imports: [Teachers],
+     }).compileComponents();
+ 
+diff --git a/frontend/src/app/features/teachers/teachers.ts b/frontend/src/app/features/teachers/teachers.ts
+index 77b76a6..ce51475 100644
+--- a/frontend/src/app/features/teachers/teachers.ts
++++ b/frontend/src/app/features/teachers/teachers.ts
+@@ -1,4 +1,4 @@
+-import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
++import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
+ import { Auth } from '../../core/services/auth/auth';
+ import { TranslatePipe } from '@ngx-translate/core';
+ import { Notice } from '../../core/interfaces/Notice/notice';
+@@ -9,13 +9,14 @@ import {
+   MembershipStatus,
+   TeacherError,
+   TeacherRow,
+-} from '../../core/interfaces/teachers/taechers.model';
+-import { Teachersservice } from '../../core/services/teachers/teachersservice';
++} from '../../core/interfaces/teachers/teachers.model';
++import { TeachersService } from '../../core/services/teachers/teachers.service';
+ import { TeacherFormDialog } from './teacher-form-dialog/teacher-form-dialog';
+ import { DisableTeacherDialog } from './disable-teacher-dialog/disable-teacher-dialog';
+ type StatusFilter = 'all' | MembershipStatus;
+ 
+ @Component({
++  changeDetection: ChangeDetectionStrategy.OnPush,
+   imports: [TranslatePipe, TeacherFormDialog, DisableTeacherDialog],
+   selector: 'app-teachers',
+   styleUrl: './teachers.css',
+@@ -23,7 +24,7 @@ type StatusFilter = 'all' | MembershipStatus;
+ })
+ export class Teachers {
+   private readonly auth = inject(Auth);
+-  private readonly service = inject(Teachersservice);
++  private readonly service = inject(TeachersService);
+   protected readonly teachers = signal<TeacherRow[] | null>(null);
+   protected readonly query = signal('');
+   protected readonly filter = signal<StatusFilter>('all');
+diff --git a/frontend/src/app/features/welcome/welcome.spec.ts b/frontend/src/app/features/welcome/welcome.spec.ts
+index f32addf..a275066 100644
+--- a/frontend/src/app/features/welcome/welcome.spec.ts
++++ b/frontend/src/app/features/welcome/welcome.spec.ts
+@@ -1,3 +1,5 @@
++import { provideRouter } from '@angular/router';
++import { provideTranslateService } from '@ngx-translate/core';
+ import { ComponentFixture, TestBed } from '@angular/core/testing';
+ import { Welcome } from './welcome';
+ 
+@@ -7,6 +9,7 @@ describe('Welcome', () => {
+ 
+   beforeEach(async () => {
+     await TestBed.configureTestingModule({
++      providers: [provideTranslateService(), provideRouter([])],
+       imports: [Welcome],
+     }).compileComponents();
+ 
+diff --git a/frontend/src/app/layout/navbar/navbar/navbar.css b/frontend/src/app/layout/navbar/navbar.css
+similarity index 100%
+rename from frontend/src/app/layout/navbar/navbar/navbar.css
+rename to frontend/src/app/layout/navbar/navbar.css
+diff --git a/frontend/src/app/layout/navbar/navbar/navbar.html b/frontend/src/app/layout/navbar/navbar.html
+similarity index 100%
+rename from frontend/src/app/layout/navbar/navbar/navbar.html
+rename to frontend/src/app/layout/navbar/navbar.html
+diff --git a/frontend/src/app/layout/navbar/navbar/navbar.spec.ts b/frontend/src/app/layout/navbar/navbar.spec.ts
+similarity index 74%
+rename from frontend/src/app/layout/navbar/navbar/navbar.spec.ts
+rename to frontend/src/app/layout/navbar/navbar.spec.ts
+index c8d2712..d0e867a 100644
+--- a/frontend/src/app/layout/navbar/navbar/navbar.spec.ts
++++ b/frontend/src/app/layout/navbar/navbar.spec.ts
+@@ -1,3 +1,5 @@
++import { provideRouter } from '@angular/router';
++import { provideTranslateService } from '@ngx-translate/core';
+ import { ComponentFixture, TestBed } from '@angular/core/testing';
+ import { Navbar } from './navbar';
+ 
+@@ -7,6 +9,7 @@ describe('Navbar', () => {
+ 
+   beforeEach(async () => {
+     await TestBed.configureTestingModule({
++      providers: [provideTranslateService(), provideRouter([])],
+       imports: [Navbar],
+     }).compileComponents();
+ 
+diff --git a/frontend/src/app/layout/navbar/navbar/navbar.ts b/frontend/src/app/layout/navbar/navbar.ts
+similarity index 76%
+rename from frontend/src/app/layout/navbar/navbar/navbar.ts
+rename to frontend/src/app/layout/navbar/navbar.ts
+index a85f7db..d78a02b 100644
+--- a/frontend/src/app/layout/navbar/navbar/navbar.ts
++++ b/frontend/src/app/layout/navbar/navbar.ts
+@@ -1,12 +1,13 @@
+-import { Component, computed, ElementRef, inject, isDevMode, viewChild } from '@angular/core';
++import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, isDevMode, viewChild } from '@angular/core';
+ import { Router } from '@angular/router';
+-import { Language } from '../../../core/services/i18n/language';
++import { Language } from '../../core/services/i18n/language';
+ import { TranslatePipe } from '@ngx-translate/core';
+-import { Layout } from '../../../core/services/layout/layout';
+-import { Auth } from '../../../core/services/auth/auth';
+-import { USER_ROLES, UserRole } from '../../../core/interfaces/user/user';
++import { Layout } from '../../core/services/layout/layout';
++import { Auth } from '../../core/services/auth/auth';
++import { USER_ROLES, UserRole } from '../../core/interfaces/user/user';
+ 
+ @Component({
++  changeDetection: ChangeDetectionStrategy.OnPush,
+   imports: [TranslatePipe],
+   selector: 'app-navbar',
+   styleUrl: './navbar.css',
+diff --git a/frontend/src/app/layout/shell/shell/shell.css b/frontend/src/app/layout/shell/shell.css
+similarity index 100%
+rename from frontend/src/app/layout/shell/shell/shell.css
+rename to frontend/src/app/layout/shell/shell.css
+diff --git a/frontend/src/app/layout/shell/shell/shell.html b/frontend/src/app/layout/shell/shell.html
+similarity index 100%
+rename from frontend/src/app/layout/shell/shell/shell.html
+rename to frontend/src/app/layout/shell/shell.html
+diff --git a/frontend/src/app/layout/shell/shell/shell.spec.ts b/frontend/src/app/layout/shell/shell.spec.ts
+similarity index 74%
+rename from frontend/src/app/layout/shell/shell/shell.spec.ts
+rename to frontend/src/app/layout/shell/shell.spec.ts
+index bb48301..3c32854 100644
+--- a/frontend/src/app/layout/shell/shell/shell.spec.ts
++++ b/frontend/src/app/layout/shell/shell.spec.ts
+@@ -1,3 +1,5 @@
++import { provideRouter } from '@angular/router';
++import { provideTranslateService } from '@ngx-translate/core';
+ import { ComponentFixture, TestBed } from '@angular/core/testing';
+ import { Shell } from './shell';
+ 
+@@ -7,6 +9,7 @@ describe('Shell', () => {
+ 
+   beforeEach(async () => {
+     await TestBed.configureTestingModule({
++      providers: [provideTranslateService(), provideRouter([])],
+       imports: [Shell],
+     }).compileComponents();
+ 
+diff --git a/frontend/src/app/layout/shell/shell.ts b/frontend/src/app/layout/shell/shell.ts
+new file mode 100644
+index 0000000..8631a9e
+--- /dev/null
++++ b/frontend/src/app/layout/shell/shell.ts
+@@ -0,0 +1,16 @@
++import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
++import { Layout } from '../../core/services/layout/layout';
++import { RouterOutlet } from '@angular/router';
++import { Sidebar } from '../sidebar/sidebar';
++import { Navbar } from '../navbar/navbar';
++
++@Component({
++  changeDetection: ChangeDetectionStrategy.OnPush,
++  imports: [RouterOutlet, Sidebar, Navbar],
++  selector: 'app-shell',
++  styleUrl: './shell.css',
++  templateUrl: './shell.html',
++})
++export class Shell {
++  protected readonly layout = inject(Layout);
++}
+diff --git a/frontend/src/app/layout/shell/shell/shell.ts b/frontend/src/app/layout/shell/shell/shell.ts
+deleted file mode 100644
+index 6a6d27a..0000000
+--- a/frontend/src/app/layout/shell/shell/shell.ts
++++ /dev/null
+@@ -1,15 +0,0 @@
+-import { Component, inject } from '@angular/core';
+-import { Layout } from '../../../core/services/layout/layout';
+-import { RouterLink, RouterOutlet } from '@angular/router';
+-import { Sidebar } from '../../sidebar/sidebar/sidebar';
+-import { Navbar } from '../../navbar/navbar/navbar';
+-
+-@Component({
+-  imports: [RouterOutlet, Sidebar, Navbar],
+-  selector: 'app-shell',
+-  styleUrl: './shell.css',
+-  templateUrl: './shell.html',
+-})
+-export class Shell {
+-  protected readonly layout = inject(Layout);
+-}
+diff --git a/frontend/src/app/layout/sidebar/sidebar/sidebar.css b/frontend/src/app/layout/sidebar/sidebar.css
+similarity index 100%
+rename from frontend/src/app/layout/sidebar/sidebar/sidebar.css
+rename to frontend/src/app/layout/sidebar/sidebar.css
+diff --git a/frontend/src/app/layout/sidebar/sidebar/sidebar.html b/frontend/src/app/layout/sidebar/sidebar.html
+similarity index 100%
+rename from frontend/src/app/layout/sidebar/sidebar/sidebar.html
+rename to frontend/src/app/layout/sidebar/sidebar.html
+diff --git a/frontend/src/app/layout/sidebar/sidebar/sidebar.spec.ts b/frontend/src/app/layout/sidebar/sidebar.spec.ts
+similarity index 75%
+rename from frontend/src/app/layout/sidebar/sidebar/sidebar.spec.ts
+rename to frontend/src/app/layout/sidebar/sidebar.spec.ts
+index 8bdebad..d09b10f 100644
+--- a/frontend/src/app/layout/sidebar/sidebar/sidebar.spec.ts
++++ b/frontend/src/app/layout/sidebar/sidebar.spec.ts
+@@ -1,3 +1,5 @@
++import { provideRouter } from '@angular/router';
++import { provideTranslateService } from '@ngx-translate/core';
+ import { ComponentFixture, TestBed } from '@angular/core/testing';
+ import { Sidebar } from './sidebar';
+ 
+@@ -7,6 +9,7 @@ describe('Sidebar', () => {
+ 
+   beforeEach(async () => {
+     await TestBed.configureTestingModule({
++      providers: [provideTranslateService(), provideRouter([])],
+       imports: [Sidebar],
+     }).compileComponents();
+ 
+diff --git a/frontend/src/app/layout/sidebar/sidebar/sidebar.ts b/frontend/src/app/layout/sidebar/sidebar.ts
+similarity index 79%
+rename from frontend/src/app/layout/sidebar/sidebar/sidebar.ts
+rename to frontend/src/app/layout/sidebar/sidebar.ts
+index 02c9d85..38e1aa0 100644
+--- a/frontend/src/app/layout/sidebar/sidebar/sidebar.ts
++++ b/frontend/src/app/layout/sidebar/sidebar.ts
+@@ -1,11 +1,12 @@
+-import { Component, computed, inject } from '@angular/core';
++import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+ import { RouterLink, RouterLinkActive } from '@angular/router';
+ import { TranslatePipe } from '@ngx-translate/core';
+-import { Layout } from '../../../core/services/layout/layout';
+-import { Auth } from '../../../core/services/auth/auth';
+-import { NAV_ITEMS } from '../../../core/interfaces/nav/navitems';
++import { Layout } from '../../core/services/layout/layout';
++import { Auth } from '../../core/services/auth/auth';
++import { NAV_ITEMS } from '../../core/layout/nav-items';
+ 
+ @Component({
++  changeDetection: ChangeDetectionStrategy.OnPush,
+   imports: [RouterLink, RouterLinkActive, TranslatePipe],
+   selector: 'app-sidebar',
+   styleUrl: './sidebar.css',
+diff --git a/frontend/src/app/shared/ui/model/model.css b/frontend/src/app/shared/ui/modal/modal.css
+similarity index 100%
+rename from frontend/src/app/shared/ui/model/model.css
+rename to frontend/src/app/shared/ui/modal/modal.css
+diff --git a/frontend/src/app/shared/ui/model/model.html b/frontend/src/app/shared/ui/modal/modal.html
+similarity index 100%
+rename from frontend/src/app/shared/ui/model/model.html
+rename to frontend/src/app/shared/ui/modal/modal.html
+diff --git a/frontend/src/app/shared/ui/modal/modal.spec.ts b/frontend/src/app/shared/ui/modal/modal.spec.ts
+new file mode 100644
+index 0000000..93be3da
+--- /dev/null
++++ b/frontend/src/app/shared/ui/modal/modal.spec.ts
+@@ -0,0 +1,26 @@
++import { provideRouter } from '@angular/router';
++import { provideTranslateService } from '@ngx-translate/core';
++import { ComponentFixture, TestBed } from '@angular/core/testing';
++import { Modal } from './modal';
++
++describe('Modal', () => {
++  let component: Modal;
++  let fixture: ComponentFixture<Modal>;
++
++  beforeEach(async () => {
++    await TestBed.configureTestingModule({
++      providers: [provideTranslateService(), provideRouter([])],
++      imports: [Modal],
++    }).compileComponents();
++
++    fixture = TestBed.createComponent(Modal);
++    component = fixture.componentInstance;
++    fixture.componentRef.setInput('open', false);
++    fixture.componentRef.setInput('title', 'test');
++    await fixture.whenStable();
++  });
++
++  it('should create', () => {
++    expect(component).toBeTruthy();
++  });
++});
+diff --git a/frontend/src/app/shared/ui/model/model.ts b/frontend/src/app/shared/ui/modal/modal.ts
+similarity index 89%
+rename from frontend/src/app/shared/ui/model/model.ts
+rename to frontend/src/app/shared/ui/modal/modal.ts
+index d85b7cd..35da773 100644
+--- a/frontend/src/app/shared/ui/model/model.ts
++++ b/frontend/src/app/shared/ui/modal/modal.ts
+@@ -13,11 +13,11 @@ let nextId = 0;
+ @Component({
+   imports: [TranslatePipe],
+   changeDetection: ChangeDetectionStrategy.OnPush,
+-  selector: 'app-model',
+-  styleUrl: './model.css',
+-  templateUrl: './model.html',
++  selector: 'app-modal',
++  styleUrl: './modal.css',
++  templateUrl: './modal.html',
+ })
+-export class Model {
++export class Modal {
+   readonly open = input.required<boolean>();
+   readonly title = input.required<string>();
+   readonly closed = output<void>();
+diff --git a/frontend/src/app/shared/ui/model/model.spec.ts b/frontend/src/app/shared/ui/model/model.spec.ts
+deleted file mode 100644
+index a02148d..0000000
+--- a/frontend/src/app/shared/ui/model/model.spec.ts
++++ /dev/null
+@@ -1,21 +0,0 @@
+-import { ComponentFixture, TestBed } from '@angular/core/testing';
+-import { Model } from './model';
+-
+-describe('Model', () => {
+-  let component: Model;
+-  let fixture: ComponentFixture<Model>;
+-
+-  beforeEach(async () => {
+-    await TestBed.configureTestingModule({
+-      imports: [Model],
+-    }).compileComponents();
+-
+-    fixture = TestBed.createComponent(Model);
+-    component = fixture.componentInstance;
+-    await fixture.whenStable();
+-  });
+-
+-  it('should create', () => {
+-    expect(component).toBeTruthy();
+-  });
+-});
+diff --git a/frontend/src/app/shared/ui/stat-card/stat-card.spec.ts b/frontend/src/app/shared/ui/stat-card/stat-card.spec.ts
+index 94f1077..0a4d2eb 100644
+--- a/frontend/src/app/shared/ui/stat-card/stat-card.spec.ts
++++ b/frontend/src/app/shared/ui/stat-card/stat-card.spec.ts
+@@ -2,20 +2,22 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
+ import { StatCard } from './stat-card';
+ 
+ describe('StatCard', () => {
+-  let component: StatCard;
+   let fixture: ComponentFixture<StatCard>;
+ 
+   beforeEach(async () => {
+-    await TestBed.configureTestingModule({
+-      imports: [StatCard],
+-    }).compileComponents();
+-
++    await TestBed.configureTestingModule({ imports: [StatCard] }).compileComponents();
+     fixture = TestBed.createComponent(StatCard);
+-    component = fixture.componentInstance;
++    fixture.componentRef.setInput('label', 'الطلاب');
++    fixture.componentRef.setInput('value', '1,240');
++    fixture.componentRef.setInput('icon', 'fa-solid fa-users');
++    fixture.componentRef.setInput('delta', 12);
+     await fixture.whenStable();
+   });
+ 
+-  it('should create', () => {
+-    expect(component).toBeTruthy();
++  it('renders label, value and delta', () => {
++    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
++    expect(text).toContain('الطلاب');
++    expect(text).toContain('1,240');
++    expect(text).toContain('12%');
+   });
+ });

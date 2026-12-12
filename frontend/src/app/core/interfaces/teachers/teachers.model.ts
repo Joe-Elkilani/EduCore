@@ -1,4 +1,4 @@
-import { TimeSlot } from '../schedule-conflict/schedule-conflict';
+import { TimeSlot } from '../../scheduling/schedule-conflict';
 
 export type MembershipStatus = 'active' | 'disabled';
 

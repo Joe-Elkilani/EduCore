@@ -7,16 +7,18 @@ import {
   output,
   signal,
   untracked,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { DisableImpact, GroupDecision } from '../../../core/interfaces/teachers/taechers.model';
+import { DisableImpact, GroupDecision } from '../../../core/interfaces/teachers/teachers.model';
 import { Language } from '../../../core/services/i18n/language';
-import { TimeSlot } from '../../../core/interfaces/schedule-conflict/schedule-conflict';
+import { TimeSlot } from '../../../core/scheduling/schedule-conflict';
 import { Draft } from '../../../core/interfaces/Draft/draft';
-import { Model } from '../../../shared/ui/model/model';
+import { Modal } from '../../../shared/ui/modal/modal';
 type Action = 'assign' | 'keepWithoutTeacher' | 'pause';
 @Component({
-  imports: [TranslatePipe, Model],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [TranslatePipe, Modal],
   selector: 'app-disable-teacher-dialog',
   styleUrl: './disable-teacher-dialog.css',
   templateUrl: './disable-teacher-dialog.html',

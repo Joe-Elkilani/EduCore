@@ -8,7 +8,7 @@
 ```
 Madrak/
 ├── frontend/   Angular 22 + Tailwind CSS 4 + ngx-translate (عربي/English، RTL/LTR)
-├── backend/    ASP.NET Core Web API + EF Core + SQL Server   (لسه هنبدأه، شوف backend/README.md)
+├── backend/    ASP.NET Core Web API + EF Core + SQL Server   (ASP.NET Core Web API، الحل في `backend/MADRAK/MADRAK.slnx`)
 ├── docs/       القرارات، نطاق المشروع، الصلاحيات، الـ Data Model
 └── README.md
 ```
@@ -36,7 +36,6 @@ npm start          # http://localhost:4200
 | [docs/02-permissions.md](docs/02-permissions.md) | مصفوفة الصلاحيات (**مسودة محتاجة موافقتكم**) |
 | [docs/03-data-model.md](docs/03-data-model.md) | الكيانات والعلاقات و Multi-center |
 | [docs/04-decisions.md](docs/04-decisions.md) | القرارات التقنية وأسبابها (Angular, Tailwind, i18n…) |
-| [docs/05-code-walkthrough.md](docs/05-code-walkthrough.md) | **دليل فهم الكود والتنظيم** (ابدأوا بيه لو الكود مش واضح) |
 
 ## طريقة الشغل (Git)
 
@@ -50,7 +49,7 @@ npm start          # http://localhost:4200
 ## قواعد أساسية للكود
 
 1. **الـ Components متعرفش الداتا جاية منين.** أي داتا بتيجي من Service. دلوقتي الـ Services بترجع Mock،
-   ولما الـ API يجهز بنبدّل جوه الـ Service بس (مثال: `features/dashboard/dashboard.service.ts`).
+   ولما الـ API يجهز بنبدّل جوه الـ Service بس (مثال: `core/services/dashboard/dashboard.service.ts`).
 2. **أي نص ظاهر للمستخدم يتكتب في `frontend/public/i18n/ar.json` و `en.json`** (مفيش نصوص مكتوبة جوه الـ HTML).
 3. **استخدموا الـ logical properties في Tailwind** عشان الـ RTL يشتغل لوحده:
    `ms-*` `me-*` `ps-*` `pe-*` `start-*` `end-*` `text-start` بدل `ml/mr/pl/pr/left/right`.

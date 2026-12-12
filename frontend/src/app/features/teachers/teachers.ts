@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { Auth } from '../../core/services/auth/auth';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Notice } from '../../core/interfaces/Notice/notice';
@@ -9,13 +9,14 @@ import {
   MembershipStatus,
   TeacherError,
   TeacherRow,
-} from '../../core/interfaces/teachers/taechers.model';
-import { Teachersservice } from '../../core/services/teachers/teachersservice';
+} from '../../core/interfaces/teachers/teachers.model';
+import { TeachersService } from '../../core/services/teachers/teachers.service';
 import { TeacherFormDialog } from './teacher-form-dialog/teacher-form-dialog';
 import { DisableTeacherDialog } from './disable-teacher-dialog/disable-teacher-dialog';
 type StatusFilter = 'all' | MembershipStatus;
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TranslatePipe, TeacherFormDialog, DisableTeacherDialog],
   selector: 'app-teachers',
   styleUrl: './teachers.css',
@@ -23,7 +24,7 @@ type StatusFilter = 'all' | MembershipStatus;
 })
 export class Teachers {
   private readonly auth = inject(Auth);
-  private readonly service = inject(Teachersservice);
+  private readonly service = inject(TeachersService);
   protected readonly teachers = signal<TeacherRow[] | null>(null);
   protected readonly query = signal('');
   protected readonly filter = signal<StatusFilter>('all');

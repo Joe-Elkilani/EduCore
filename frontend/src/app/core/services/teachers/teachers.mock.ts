@@ -1,5 +1,5 @@
-import { TimeSlot } from '../schedule-conflict/schedule-conflict';
-import { MembershipStatus } from './taechers.model';
+import { TimeSlot } from '../../scheduling/schedule-conflict';
+import { MembershipStatus } from '../../interfaces/teachers/teachers.model';
 
 export interface MockUser {
   id: string;

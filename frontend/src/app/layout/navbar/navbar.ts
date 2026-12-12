@@ -1,12 +1,13 @@
-import { Component, computed, ElementRef, inject, isDevMode, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, isDevMode, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { Language } from '../../../core/services/i18n/language';
+import { Language } from '../../core/services/i18n/language';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Layout } from '../../../core/services/layout/layout';
-import { Auth } from '../../../core/services/auth/auth';
-import { USER_ROLES, UserRole } from '../../../core/interfaces/user/user';
+import { Layout } from '../../core/services/layout/layout';
+import { Auth } from '../../core/services/auth/auth';
+import { USER_ROLES, UserRole } from '../../core/interfaces/user/user';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TranslatePipe],
   selector: 'app-navbar',
   styleUrl: './navbar.css',

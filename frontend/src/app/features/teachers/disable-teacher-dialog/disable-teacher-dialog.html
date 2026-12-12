@@ -1,4 +1,4 @@
-<app-model
+<app-modal
   [open]="impact() !== null"
   [title]="'teachers.disable.title' | translate: { name: impact()?.teacher?.fullName ?? '' }"
   (closed)="closed.emit()"
@@ -120,4 +120,4 @@
       {{ 'teachers.disable.confirm' | translate }}
     </button>
   </ng-container>
-</app-model>
+</app-modal>

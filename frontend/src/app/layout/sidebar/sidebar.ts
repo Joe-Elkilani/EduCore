@@ -1,11 +1,12 @@
-import { Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Layout } from '../../../core/services/layout/layout';
-import { Auth } from '../../../core/services/auth/auth';
-import { NAV_ITEMS } from '../../../core/interfaces/nav/navitems';
+import { Layout } from '../../core/services/layout/layout';
+import { Auth } from '../../core/services/auth/auth';
+import { NAV_ITEMS } from '../../core/layout/nav-items';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, RouterLinkActive, TranslatePipe],
   selector: 'app-sidebar',
   styleUrl: './sidebar.css',
